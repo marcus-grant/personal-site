@@ -10,7 +10,6 @@ projects this renderer is part of.
 
 TDD where deterministic behavior exists.
 
-- The sync-content script has deterministic logic and is tested first.
 - Pure functions (URL generation, frontmatter parsing, id generation,
   date formatting) get test coverage.
 - 11ty templates and CSS do not get TDD treatment.

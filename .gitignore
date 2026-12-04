@@ -10,10 +10,8 @@ venv/
 # 11ty build output
 _site/
 
-# Sync-content state
+# Eleventy cache
 .cache/
-.content-ref
-content
 
 # Test coverage
 coverage/

@@ -9,7 +9,7 @@ Each topic has its own file in this directory for the full detail.
 - [`architecture.md`](./architecture.md)
   - Two-repo split (renderer and content).
   - Three-input build provenance (content, renderer, theme refs).
-  - Composer integration sketch.
+  - marcustack integration.
 - [`content-contract.md`](./content-contract.md)
   - Frontmatter schema, singular field names, ISO 8601 minutes UTC.
   - URL structure for articles, notes, tags.
@@ -44,9 +44,9 @@ Status values used below: exists, planned, deferred.
 - shared CSS theme repo (deferred, name TBD)
   - Will eventually extract shared CSS from this renderer and the
     gallery project to unify look and feel across the ecosystem.
-- composer/deployer (deferred)
-  - Will orchestrate sync, build, and deploy across the stack.
-  - Until then the renderer can be built and deployed standalone.
+- [marcustack](https://github.com/marcus-grant/marcustack) (exists)
+  - Owns content staging, build runs and deploy for this renderer.
+  - Those stages are not built yet.
 - Galleria (exists)
   - Static gallery generator.
   - Future co-tenant of the shared theme alongside this renderer.

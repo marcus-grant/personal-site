@@ -10,7 +10,7 @@ Each subdirectory has its own README acting as the entry point for that area.
   - Architecture, content contract, IndieWeb implementation, CSS posture.
   - What this renderer is making.
 - [`usage/`](./usage/README.md)
-  - sync-content script, 11ty config, deploy pipeline, conventions.
+  - 11ty config, build recipes, conventions.
   - How to run and develop it.
 
 ## Reading order
