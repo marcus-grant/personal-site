@@ -40,8 +40,11 @@ Start at [`doc/README.md`](./doc/README.md) for the index.
   - architecture, content contract, IndieWeb implementation, CSS posture.
   - What this renderer is making.
 - [`doc/usage/`](./doc/usage/)
-  - 11ty config, build recipes, conventions.
+  - 11ty config, build recipes.
   - How to run and develop it.
+- [`doc/CONTRIBUTE.md`](./doc/CONTRIBUTE.md)
+  - How work is planned, tested, committed, and documented.
+  - Read it before contributing.
 
 ## License
 

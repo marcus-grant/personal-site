@@ -1,15 +1,12 @@
 # Usage
 
 Operational documentation for the personal-site renderer.
-Covers the build pipeline and project conventions.
+Covers the build pipeline.
 
 ## Topics
 
 - [`build.md`](./build.md)
   - 11ty configuration, justfile recipes, build-info metadata.
-- [`convention.md`](./convention.md)
-  - TDD posture, just as task runner, semver, changelog discipline,
-    licensing.
 
 ## Quick reference
 

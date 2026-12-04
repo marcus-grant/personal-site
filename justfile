@@ -13,7 +13,7 @@ serve:
 
 # Run the test suite.
 test:
-    node --test test/
+    node --test 'test/**/*.test.js'
 
 # Remove build output and the Eleventy cache.
 clean:
