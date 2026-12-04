@@ -62,10 +62,12 @@ Every release updates `CHANGELOG.md`.
 
 Two licenses across the personal-site ecosystem.
 
-- Renderer code (this repo): GPL-3.0.
+- Renderer code (this repo): AGPL-3.0-or-later.
   - Code is the SSG itself, not the site output.
   - Free reuse with source disclosure on distribution.
-  - Commercial use permitted under GPL terms.
+  - The network clause extends source disclosure to modified
+    versions offered to users over a network.
+  - Commercial use permitted under AGPL terms.
 - Content (`personal-site-content`): CC BY-NC 4.0.
   - Attribution required.
   - No commercial use without explicit consent.
@@ -119,7 +121,7 @@ For JavaScript and other C-style comment languages:
    * Author: Marcus Grant
    * Created: YYYY-MM-DD
    * Revised: [YYYY-MM-DD, YYYY-MM-DD, ...]   (only on major revisions)
-   * License: GPL-3.0-or-later
+   * License: AGPL-3.0-or-later
   */
   ```
 
@@ -132,7 +134,7 @@ For shell and other hash-comment languages:
 # Brief description of the script.
 # Author: Marcus Grant
 # Created: YYYY-MM-DD
-# License: GPL-3.0-or-later
+# License: AGPL-3.0-or-later
   ```
 
 The `Revised` line is added only when the file undergoes major revision.

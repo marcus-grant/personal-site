@@ -42,6 +42,6 @@ Start at [`doc/README.md`](./doc/README.md) for the index.
 
 ## License
 
-GPL-3.0. See [`LICENSE`](./LICENSE).
+AGPL-3.0-or-later. See [`LICENSE`](./LICENSE).
 Content lives in `personal-site-content` and
 is licensed separately under CC BY-NC 4.0.
