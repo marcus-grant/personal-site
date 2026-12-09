@@ -11,6 +11,8 @@ Each subdirectory has its own README acting as the entry point for that area.
   - Task runner, versioning, changelog, licensing, style.
 - [`QA.md`](./QA.md)
   - How a change is verified before it is submitted.
+- [`TODO.md`](./TODO.md)
+  - The plan of record, as ordered sketches of planned work.
 
 ## Topics
 
