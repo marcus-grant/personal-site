@@ -25,14 +25,21 @@ Review starts from the author's summary, before any repository read.
 
 ## The author's summary
 
-After each commit the author reports four things.
+After each commit the author reports five things.
 
 - The commit subject.
 - One sentence of what changed.
 - Pass or fail.
 - A `git diff --stat`.
+- Red-phase evidence.
+  - These are the failing summary lines of each test cycle.
+  - They are run before any implementation.
 
-No diff, no plan restatement, and no test output unless asked.
+A test that passes before its implementation exists proves nothing about
+that implementation.
+The author stops and reports it rather than carrying on.
+
+No diff, no plan restatement, and no other test output unless asked.
 
 The stat is required, because scope drift is invisible in prose.
 A one-line change that touched four hundred lines shows up only as a
@@ -55,13 +62,13 @@ When the cheap rungs come back clean and no expensive rung applies, the
 hunt short-circuits and the change is signed off.
 
 - Summary against plan: does it describe doing what was approved?
-  - Watch for overclaims such as "complete", "all", or a specific
-    count.
+  - Watch for overclaims.
+    - Examples are "complete", "all", or a specific count.
   - Watch for scope beyond the plan.
 - Scope, from the stat: only the expected files?
   - Is the size proportionate to the plan?
-  - A disproportionate diff is stopped and flagged before any content
-    is read.
+  - A disproportionate diff is stopped and flagged.
+    - This happens before any content is read.
 - Signatures, by targeted diff or grep rather than reading whole files.
   - Is the substantive change the one that was specified?
 - Claims against ground truth.
@@ -77,8 +84,9 @@ hunt short-circuits and the change is signed off.
   - Run only when the change touches correctness-bearing logic.
   - It looks for failure classes a passing suite does not exercise.
   - Examples are vacuous conditions and boundary inputs.
-  - Others are one defect producing many errors and misattributed
-    errors.
+  - Others are:
+    - One defect producing many errors.
+    - Misattributed errors.
 
 ## The probe kit
 
@@ -101,10 +109,10 @@ promised.
   - Otherwise it may be defined and never called.
 - Grep the changed test files for hardcoded literals in assertions.
   - Look particularly at numbers and format strings.
-  - A literal the test does not care about is often a configuration
-    line that has not been written yet.
-  - An example is a test asserting 50 when it means the configured
-    feed length.
+  - A literal the test does not care about:
+    - It often stands in for a configuration line not yet written.
+  - An example is a test asserting 50.
+    - The 50 stands in for the configured feed length.
   - Not every literal is one, but the pattern is worth a look.
 
 Use `grep -I --include='*.js'` for JavaScript.

@@ -40,16 +40,50 @@ The renderer reads content from a configurable path, exposed as the
 - Local development:
   - Set `CONTENT_PATH` to a sibling checkout of the content repo.
 - Production:
-  - marcustack stages the content repo at a pinned ref.
-  - It passes the path to the renderer.
+  - A marcustack stage updates a git checkout of the content repo.
+  - It runs before the build.
+  - It then passes the checkout's path to the renderer.
 
-#### Open question: reading content
+#### How the renderer reads content
 
-11ty reads one input directory and has no multi-input support
-(11ty issue #2353).
-How the renderer reads content at `CONTENT_PATH` is not yet decided.
-The content ref recorded in `build-info.json` comes from the same open
-mechanism.
+- Eleventy's input directory is the content directory at `CONTENT_PATH`.
+  - `config/content-path.js` resolves it.
+  - The build fails with an error naming `CONTENT_PATH`.
+    - It does so when it is unset, empty, missing, or not a directory.
+- Includes, layouts and data stay in this repo.
+  - They are reached from the input by relative `../` paths.
+  - Eleventy's documentation says these must sit inside the input.
+  - Eleventy 3 handles `../` paths, but that is undocumented.
+  - `test/config/build.test.js` pins it.
+  - An Eleventy upgrade that drops it fails the suite.
+- Only the content types the contract defines are built.
+  - They are an allowlist of top-level directories, `CONTENT_DIRS`.
+  - Every other file and directory at the content root is ignored.
+  - Non-content files are therefore never published by default.
+- Content markdown is never run through a template engine.
+  - That is `markdownTemplateEngine: false`.
+  - The setting lives only in the object `eleventy.config.js` returns.
+  - Eleventy's JS API ignores the return value of a config callback.
+  - It has no setter for this setting.
+  - The test therefore exercises it through the real config file.
+- Assets in `src/asset` are copied to `/asset/`.
+  - An explicit passthrough mapping does this.
+  - A project-relative path now sits outside the input.
+
+#### Findings for later work
+
+- Renderer-owned pages are Eleventy virtual templates.
+  - Feeds and the home page are examples; they are not in the content repo.
+  - They are added with `addTemplate`.
+  - A virtual template's body must include a file from the includes dir.
+  - `--serve` does not rebuild a body read from disk at config time.
+- The renderer assigns layouts from computed data keyed on the input path.
+  - Content carries no layout field.
+- Tags set through computed data do not create collections.
+  - Use `addCollection` with a glob.
+- Ignore paths and collection globs resolve against the project root.
+  - They do not resolve against the input directory.
+  - An input-relative path silently matches nothing.
 
 ## Three-input build provenance
 
@@ -70,15 +104,18 @@ Shape:
 
 ```json
 {
-  "content_ref": "abc123...",
   "renderer_ref": "def456...",
   "theme_version": "inline",
   "built_at": "2026-04-29T14:30Z"
 }
 ```
 
-This is for marcustack to answer questions like "what content was live
-on date X" and "what renderer produced this build".
+The content commit is owned by the marcustack stage that updates the
+checkout.
+The renderer records only its own commit.
+This file tells marcustack which renderer produced a build.
+Which content was live on a date comes from marcustack's own record of
+the content commit.
 
 ## marcustack integration
 
