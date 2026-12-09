@@ -1,8 +1,8 @@
-# Build and deploy
+# Build
 
 The build pipeline takes content from `personal-site-content` and the
-templates from this repo, renders to static HTML, and deploys to
-BunnyCDN.
+templates from this repo, and renders to static HTML into `_site/`.
+Deploying the output is marcustack's job.
 
 ## 11ty configuration
 
@@ -14,7 +14,7 @@ Nunjucks templates throughout.
 Chosen as the default 11ty templating engine: well-documented, no
 coupling to JavaScript, easy to read.
 
-Templates live in `src/_includes/` and `src/_layouts/`.
+Templates live in `src/_include/` and `src/_layout/`.
 Microformats markup is hand-rolled in the templates rather than driven
 by a plugin.
 See [`../design/indieweb.md`](../design/indieweb.md) for the microformats
@@ -36,8 +36,10 @@ Minimal plugin set.
 ### Input and output
 
 - Input: `src/`.
-  - Contains templates, includes, data files, and the symlinked
-    `src/content/` directory that the sync-content script materializes.
+  - Contains templates, includes, and data files.
+- Content is read from `CONTENT_PATH`.
+  - The mechanism for reading it is open.
+  - See [`../design/architecture.md`](../design/architecture.md).
 - Output: `_site/`.
   - Static HTML, CSS, assets ready to deploy.
   - Includes the `build-info.json` file (below).
@@ -54,21 +56,23 @@ The justfile is the single entry point for everything.
 ```just
 default: build
 
-sync-content:
-    node ./script/sync-content.mjs
-
-build: sync-content
+# Build the static site.
+build:
     npx @11ty/eleventy
 
-serve: sync-content
+# Run the dev server with live reload.
+serve:
     npx @11ty/eleventy --serve
 
+# Run the test suite.
 test:
-    node --test test/
+    node --test 'test/**/*.test.js'
 
+# Remove build output and the Eleventy cache.
 clean:
     rm -rf _site/ .cache/
 
+# Run all verification (currently just tests).
 check:
     just test
 ```
@@ -94,7 +98,8 @@ Field semantics:
 
 - `content_ref`
   - Git commit hash of `personal-site-content` the build read.
-  - Read from `.content-ref` written by the sync-content script.
+  - The source of this value is open.
+  - It will come from whatever provides `CONTENT_PATH`.
 - `renderer_ref`
   - Git commit hash of this repo at build time.
   - Computed via `git rev-parse HEAD`.
@@ -105,7 +110,7 @@ Field semantics:
 - `built_at`
   - ISO 8601 UTC timestamp at minute precision.
 
-The composer reads this file (when present) to answer "what was live
+It is for marcustack to answer "what was live
 on date X" and "what produced this build" queries.
 
 ## Local dev workflow
@@ -117,22 +122,19 @@ Typical loop:
 3. The browser reloads automatically.
 
 `CONTENT_PATH=../personal-site-content just serve` starts the server.
-The serve command runs sync-content first, then 11ty in watch mode.
 
-For content-only edits, the symlink means 11ty sees changes directly.
 For renderer edits (templates, CSS, config), 11ty's normal watcher
 handles it.
 
-## Composer takeover
+## Staging and deploy
 
-When the composer/deployer arrives, it handles deploy orchestration.
+marcustack handles staging and deploy.
 
-- The composer manages the content cache.
-- The composer pins all three refs (content, renderer, theme).
-- The composer invokes `just build` then `just deploy`, or replaces
-  them with its own deploy logic.
+- It stages content into `CONTENT_PATH` at a pinned ref.
+- It runs the build.
+- It deploys `_site/` to BunnyCDN.
 
-The justfile recipes are designed to continue working under composer
-orchestration without modification.
+The renderer has no sync or deploy recipe of its own.
+marcustack's stages for this renderer are not built yet.
 See [`../design/architecture.md`](../design/architecture.md) for the
-composer integration sketch.
+marcustack integration.

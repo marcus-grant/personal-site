@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "author": "Marcus Grant",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "https://github.com/marcus-grant/personal-site.git"

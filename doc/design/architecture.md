@@ -3,7 +3,7 @@
 The personal-site renderer is one of two repos that together produce the
 deployed site at <https://marcusgrant.se>.
 This document covers the structural shape: the two-repo split, the build
-provenance model, and the eventual composer integration.
+provenance model, and how marcustack drives it.
 
 ## Two-repo split
 
@@ -39,17 +39,17 @@ The renderer reads content from a configurable path, exposed as the
 
 - Local development:
   - Set `CONTENT_PATH` to a sibling checkout of the content repo.
-- Production (eventual composer-managed):
-  - Composer clones or fetches the content cache, checks out the pinned
-    ref, and passes the path to the renderer.
-- MVP fallback:
-  - If `CONTENT_PATH` is unset, the sync script clones the content repo
-    into a gitignored cache directory and uses that.
+- Production:
+  - marcustack stages the content repo at a pinned ref.
+  - It passes the path to the renderer.
 
-The build's sync-content step resolves this path, materializes the
-content into the renderer's input directory via symlink, and records the
-content git ref it pulled.
-See `doc/usage/` for the sync script details.
+#### Open question: reading content
+
+11ty reads one input directory and has no multi-input support
+(11ty issue #2353).
+How the renderer reads content at `CONTENT_PATH` is not yet decided.
+The content ref recorded in `build-info.json` comes from the same open
+mechanism.
 
 ## Three-input build provenance
 
@@ -77,28 +77,18 @@ Shape:
 }
 ```
 
-The composer reads this to answer questions like "what content was live
+This is for marcustack to answer questions like "what content was live
 on date X" and "what renderer produced this build".
 
-## Composer integration
+## marcustack integration
 
-The composer/deployer is a separate planned project.
-It will orchestrate the full stack at deploy time: NormPic for photo
-manifests, Galleria for gallery output, this renderer for the main site,
-and the BunnyCDN push at the end.
+[marcustack](https://github.com/marcus-grant/marcustack) is the
+ecosystem's orchestrator.
 
-For MVP, the renderer can be built and deployed standalone without the
-composer.
-The sync script handles content fetching directly; deploy is a justfile
-recipe that pushes to BunnyCDN.
+- It stages content into `CONTENT_PATH`.
+- It runs this renderer's build.
+- It deploys to BunnyCDN.
+- It pins the three refs (content, renderer, theme).
 
-When the composer arrives, it takes over:
-
-- Cloning or fetching content into a cache directory.
-- Passing `CONTENT_PATH` to the renderer.
-- Pinning all three refs (content, renderer, theme) in its own
-  configuration.
-- Triggering rebuilds on changes to any of the three inputs.
-
-The renderer is designed so this handoff is mechanical.
-No architectural rework is required when the composer takes over.
+The renderer neither fetches content nor deploys.
+marcustack's stages for this renderer are not built yet.
