@@ -23,6 +23,9 @@ Each topic has its own file in this directory for the full detail.
   - PicoCSS as base, BEM class naming.
   - In-repo CSS treated as proto-theme for eventual extraction.
   - Fetch mechanism designed but not active in v0.1.
+- [`brennan-day.md`](./brennan-day.md)
+  - What this site takes from the brennan.day reference site.
+  - CSS findings, licensing and credit, and how to study it further.
 
 ## Reading order
 
@@ -31,6 +34,7 @@ Architecture sets the structural context.
 Content contract defines what the renderer consumes.
 IndieWeb covers the federation and identity layer.
 CSS posture wraps up the visual layer and its extraction trajectory.
+The brennan.day note records what is taken from a reference site.
 
 ## Related projects
 
