@@ -29,7 +29,6 @@ just serve
 ```
 
 Output lands in `_site/`.
-Reading `CONTENT_PATH` is not wired up yet.
 
 ## Documentation
 

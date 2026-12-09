@@ -11,7 +11,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { resolveContentDirs } from '../../config/content-path.js';
+import {
+  CONTENT_DIRS,
+  contentIgnores,
+  resolveContentDirs,
+} from '../../config/content-path.js';
 
 const renderer = {
   includes: 'src/_include',
@@ -105,4 +109,37 @@ describe('resolveContentDirs renderer directories', () => {
       );
     });
   }
+});
+
+describe('contentIgnores', () => {
+  let tree;
+
+  before(() => {
+    tree = path.join(root, 'tree');
+    fs.mkdirSync(path.join(tree, 'article'), { recursive: true });
+    fs.mkdirSync(path.join(tree, 'note'));
+    fs.mkdirSync(path.join(tree, 'doc'));
+    fs.writeFileSync(path.join(tree, 'README.md'), 'readme');
+  });
+
+  it('produces no ignore for allowlisted directories', () => {
+    const ignores = contentIgnores(tree, CONTENT_DIRS, cwd);
+    assert.ok(!ignores.some((i) => /article|note/.test(i)));
+  });
+
+  it('ignores a file as the path and a directory as path/**', () => {
+    const ignores = contentIgnores(tree, CONTENT_DIRS, cwd);
+    const file = path.relative(cwd, path.join(tree, 'README.md'));
+    const dir = path.relative(cwd, path.join(tree, 'doc'));
+    assert.deepEqual(ignores.sort(), [`${dir}/**`, file].sort());
+  });
+
+  it('returns paths relative to cwd, not to input', () => {
+    const ignores = contentIgnores(tree, CONTENT_DIRS, cwd);
+    assert.equal(ignores.length, 2);
+    for (const ignore of ignores) {
+      const bare = ignore.replace(/\/\*\*$/, '');
+      assert.ok(fs.existsSync(path.resolve(cwd, bare)));
+    }
+  });
 });

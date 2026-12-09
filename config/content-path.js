@@ -41,3 +41,21 @@ export function resolveContentDirs(contentPath, options = {}) {
     data: rel(data),
   };
 }
+
+export const CONTENT_DIRS = ['article', 'note'];
+
+/*
+ * Returns ignore paths, relative to cwd, for every entry at the content
+ * root that is not in allow.
+ * A file is ignored as its path and a directory as path/**.
+ */
+export function contentIgnores(input, allow, cwd = process.cwd()) {
+  const entries = fs.readdirSync(input, { withFileTypes: true });
+
+  return entries
+    .filter((entry) => !allow.includes(entry.name))
+    .map((entry) => {
+      const rel = path.relative(cwd, path.join(input, entry.name));
+      return entry.isDirectory() ? `${rel}/**` : rel;
+    });
+}
