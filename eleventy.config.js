@@ -31,6 +31,29 @@ async function imageShortcode(src, alt, sizes = "100vw") {
   return Image.generateHTML(metadata, imageAttributes);
 }
 
+/**
+ * @typedef {object} EleventyReturn
+ * @property {string[]} templateFormats Template formats Eleventy processes.
+ * @property {string | false} markdownTemplateEngine Markdown template engine.
+ * False disables preprocessing of markdown files.
+ * @property {string} htmlTemplateEngine Template engine for html files.
+ */
+
+/**
+ * Applies the content, plugin, shortcode, and passthrough settings to an
+ * Eleventy configuration.
+ * @param {object} eleventyConfig The Eleventy configuration object.
+ * @param {object} options Locations the build reads from.
+ * @param {string | undefined} options.contentPath Path to the content
+ * checkout.
+ * @param {string} options.includes Includes directory, relative to cwd.
+ * @param {string} options.layouts Layouts directory, relative to cwd.
+ * @param {string} options.data Data directory, relative to cwd.
+ * @param {string} options.asset Asset directory, relative to cwd.
+ * @returns {EleventyReturn} The Eleventy return configuration.
+ * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
+ * a directory.
+ */
 export function configure(eleventyConfig, options) {
   const dirs = resolveContentDirs(options.contentPath, {
     includes: options.includes,
@@ -68,6 +91,14 @@ export function configure(eleventyConfig, options) {
   };
 }
 
+/**
+ * Eleventy entry point.
+ * Configures the build from CONTENT_PATH and the default source layout.
+ * @param {object} eleventyConfig The Eleventy configuration object.
+ * @returns {EleventyReturn} The Eleventy return configuration.
+ * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
+ * a directory.
+ */
 export default function (eleventyConfig) {
   return configure(eleventyConfig, {
     contentPath: process.env.CONTENT_PATH,

@@ -8,10 +8,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-/*
+/**
+ * @typedef {object} ContentDirs
+ * @property {string} input Absolute input directory.
+ * @property {string} includes Includes directory, relative to input.
+ * @property {string} layouts Layouts directory, relative to input.
+ * @property {string} data Data directory, relative to input.
+ */
+
+/**
  * Returns the absolute input directory and the renderer directories
  * relative to it.
- * Throws an Error naming CONTENT_PATH when it is unset, missing, or not
+ * @param {string | undefined} contentPath Path to the content checkout.
+ * @param {object} options Renderer directories and resolution base.
+ * @param {string} options.includes Includes directory, relative to cwd.
+ * @param {string} options.layouts Layouts directory, relative to cwd.
+ * @param {string} options.data Data directory, relative to cwd.
+ * @param {string} [options.cwd] Base for relative paths.
+ * Defaults to process.cwd().
+ * @returns {ContentDirs} The resolved directories.
+ * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
  * a directory.
  */
 export function resolveContentDirs(contentPath, options = {}) {
@@ -44,10 +60,16 @@ export function resolveContentDirs(contentPath, options = {}) {
 
 export const CONTENT_DIRS = ['article', 'note'];
 
-/*
+/**
  * Returns ignore paths, relative to cwd, for every entry at the content
  * root that is not in allow.
  * A file is ignored as its path and a directory as path/**.
+ * @param {string} input Absolute path of the content root.
+ * @param {string[]} allow Entry names at the content root to keep.
+ * @param {string} [cwd] Base the ignore paths are relative to.
+ * Defaults to process.cwd().
+ * @returns {string[]} Ignore paths, one per entry not in allow.
+ * @throws {Error} When the content root cannot be read.
  */
 export function contentIgnores(input, allow, cwd = process.cwd()) {
   const entries = fs.readdirSync(input, { withFileTypes: true });
