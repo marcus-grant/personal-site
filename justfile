@@ -11,6 +11,10 @@ build:
 serve:
     npx @11ty/eleventy --serve
 
+# Lint the repository.
+lint:
+    npx eslint .
+
 # Run the test suite.
 test:
     node --test 'test/**/*.test.js'
@@ -19,6 +23,7 @@ test:
 clean:
     rm -rf _site/ .cache/
 
-# Run all verification (currently just tests).
+# Run all verification: lint, then tests.
 check:
+    just lint
     just test

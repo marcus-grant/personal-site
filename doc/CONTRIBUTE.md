@@ -234,7 +234,8 @@ The manual acceptance run in `doc/QA.md` describes what is checked.
 
 Before every commit, all applicable checks must pass, in this order.
 
-1. `node --test 'test/**/*.test.js'`
+1. `npx eslint .`
+2. `node --test 'test/**/*.test.js'`
 
 This list is the definition of the gate.
 The `just check` recipe wraps it.
