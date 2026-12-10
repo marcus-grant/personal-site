@@ -103,8 +103,8 @@ A well-formed plan has this shape.
   - It names the test that pins the spec.
   - It names the implementation that makes the test pass.
   - Related cases for one rule stay in one cycle.
-  - They verify a single boundary, so a reviewer should see them
-    together.
+  - They verify a single boundary.
+    - A reviewer should see them together.
 - Known boundaries and traps get a named test.
   - Examples are a post with no tags and a missing published timestamp.
   - Another is a note with no title.
@@ -112,19 +112,22 @@ A well-formed plan has this shape.
   - It is also what review verifies directly.
 - The plan cites the spec source each cycle satisfies.
   - The sources are the files in `doc/design/`.
-  - They are `content-contract.md`, `architecture.md`, `indieweb.md`,
-    and `css.md`.
+  - They are:
+    - `content-contract.md`
+    - `architecture.md`
+    - `indieweb.md`
+    - `css.md`
   - The citation is never a copy of those facts held elsewhere.
 - The plan states scope concretely.
   - It names which files change and roughly how much.
   - A later diff that is disproportionate to this signals drift.
 - The change closes with two commits by default.
-  - A `Doc:` commit covers documentation the work added, changed, or
-    invalidated.
+  - A `Doc:` commit covers documentation.
+    - It is documentation the work added, changed, or invalidated.
   - A `Pln:` commit then updates `doc/TODO.md` and `CHANGELOG.md`.
   - `CHANGELOG.md` stays at the repository root.
-  - Either commit is skipped only when the change touched nothing in its
-    scope.
+  - Either commit is skipped in only one case.
+    - The change touched nothing in its scope.
   - Both are the default, so their absence should be deliberate.
   - The `Pln:` commit is last, leaving the change ready to submit.
 
@@ -158,8 +161,9 @@ The test runner is `node:test`, Node's built-in runner.
 Tests live in `test/` at the project root, named `*.test.js`.
 
 At the keyboard the rhythm is red, green, refactor.
-Write a failing test, make it pass, then improve the code with the test
-still green.
+Write a failing test.
+Run it and see it fail before any implementation.
+Then make it pass, and improve the code with the test still green.
 This is a working rhythm, not a commit boundary.
 A single commit may contain several closely related cycles.
 They must form one coherent piece of work.
@@ -195,8 +199,14 @@ computation.
 Pin what carries meaning and would break silently if it changed.
 
 - Microformats classes and attributes.
-  - Examples are `h-entry`, `e-content`, `dt-published`, `u-url`,
-    `p-author`, `u-syndication`, and `h-card`.
+  - Examples are:
+    - `h-entry`
+    - `e-content`
+    - `dt-published`
+    - `u-url`
+    - `p-author`
+    - `u-syndication`
+    - `h-card`
 - `rel="me"` links.
 - Links pointing at the intended URL.
 - The ordering of rendered items.
@@ -264,10 +274,10 @@ behavior across many tiny commits.
 ### Commit message format
 
 - Title: at most 50 characters including the prefix.
-- Title starts with a capital letter or a digit after the prefix and
-  colon.
-- Body: lines at most 72 characters, using "-" bullets with nested
-  detail.
+- Title starts with a capital letter or a digit.
+  - This applies after the prefix and colon.
+- Body: lines at most 72 characters.
+  - It uses "-" bullets with nested detail.
 - Even-spaced indentation on every body line.
   - No wrapped continuation lines.
   - No soft wrapping.
@@ -344,8 +354,8 @@ The maintainer commits and merges.
   - The reviewer never grades against the prose alone.
 - Shell output moves by relay.
   - The maintainer runs commands and pastes results back.
-  - Reviewer requests are targeted, such as specific greps and line
-    ranges.
+  - Reviewer requests are targeted.
+    - Examples are specific greps and line ranges.
   - They are never "send me the whole file".
 - One command per exchange.
   - Multi-command blocks are brace-grouped before the pipe.
@@ -364,8 +374,8 @@ The maintainer commits and merges.
   - Add enough surrounding context to place it.
   - That is the section name or the exact lines it replaces.
   - A fence with no stated destination is incomplete.
-- A fenced block containing an inner code fence uses an outer fence of
-  four or five backticks.
+- A fenced block containing an inner code fence uses an outer fence.
+  - The outer fence is four or five backticks.
   - Copy and paste then does not break.
 
 ### Communication norms
@@ -430,8 +440,8 @@ Two licenses across the personal-site ecosystem.
 - Renderer code (this repo): AGPL-3.0-or-later.
   - Code is the SSG itself, not the site output.
   - Free reuse with source disclosure on distribution.
-  - The network clause extends source disclosure to modified
-    versions offered to users over a network.
+  - The network clause extends source disclosure.
+    - It covers modified versions offered to users over a network.
   - Commercial use permitted under AGPL terms.
 - Content (`personal-site-content`): CC BY-NC 4.0.
   - Attribution required.
@@ -450,8 +460,8 @@ That covers code, comments, docs, and commit messages.
 - ASCII only.
   - No em dashes, no arrows, no emoji, no decorative Unicode.
   - No smart quotes or smart punctuation.
-  - Where a sentence wants an em dash, end the sentence and start
-    another.
+  - Where a sentence wants an em dash:
+    - End the sentence and start another.
 - Line length depends on context.
   - Commit body lines at most 72 characters.
   - Prose and documentation lines at most 79 characters.
@@ -473,6 +483,13 @@ Code conventions:
 - Match the patterns and formatting of neighboring files.
   - There is no formatter yet.
 - Verify a dependency is declared in `package.json` before using it.
+- Functions carry a short doc comment.
+  - It says what the function returns, and when it throws.
+- Blank lines separate the logical steps of a function.
+  - A value computed only for the next statement sits directly against it.
+  - No blank line separates the two.
+- A linter is planned.
+  - Until then these rules are checked in review.
 
 ## File headers
 

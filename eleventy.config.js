@@ -1,3 +1,8 @@
+import {
+  CONTENT_DIRS,
+  contentIgnores,
+  resolveContentDirs,
+} from "./config/content-path.js";
 import rssPlugin from "@11ty/eleventy-plugin-rss";
 import syntaxHighlightPlugin from "@11ty/eleventy-plugin-syntaxhighlight";
 import Image from "@11ty/eleventy-img";
@@ -26,7 +31,25 @@ async function imageShortcode(src, alt, sizes = "100vw") {
   return Image.generateHTML(metadata, imageAttributes);
 }
 
-export default function (eleventyConfig) {
+export function configure(eleventyConfig, options) {
+  const dirs = resolveContentDirs(options.contentPath, {
+    includes: options.includes,
+    layouts: options.layouts,
+    data: options.data,
+  });
+
+  eleventyConfig.setInputDirectory(dirs.input);
+  eleventyConfig.setIncludesDirectory(dirs.includes);
+  eleventyConfig.setLayoutsDirectory(dirs.layouts);
+  eleventyConfig.setDataDirectory(dirs.data);
+  eleventyConfig.setOutputDirectory("_site");
+
+  // Ignores resolve against the project root, so they are cwd-relative.
+  const ignores = contentIgnores(dirs.input, CONTENT_DIRS, process.cwd());
+  for (const ignore of ignores) {
+    eleventyConfig.ignores.add(ignore);
+  }
+
   // Plugins
   eleventyConfig.addPlugin(rssPlugin);
   eleventyConfig.addPlugin(syntaxHighlightPlugin);
@@ -34,19 +57,23 @@ export default function (eleventyConfig) {
   // Shortcodes
   eleventyConfig.addAsyncShortcode("image", imageShortcode);
 
-  // Passthrough copy
-  eleventyConfig.addPassthroughCopy("src/asset");
+  // Passthrough copy, mapped explicitly because the asset directory
+  // is outside the input directory.
+  eleventyConfig.addPassthroughCopy({ [options.asset]: "asset" });
 
   return {
-    dir: {
-      input: "src",
-      output: "_site",
-      includes: "_include",
-      layouts: "_layout",
-      data: "_data",
-    },
     templateFormats: ["njk", "md", "html"],
-    markdownTemplateEngine: "njk",
+    markdownTemplateEngine: false,
     htmlTemplateEngine: "njk",
   };
+}
+
+export default function (eleventyConfig) {
+  return configure(eleventyConfig, {
+    contentPath: process.env.CONTENT_PATH,
+    includes: "src/_include",
+    layouts: "src/_layout",
+    data: "src/_data",
+    asset: "src/asset",
+  });
 }

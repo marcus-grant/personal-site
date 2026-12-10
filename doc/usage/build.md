@@ -26,8 +26,10 @@ Minimal plugin set.
 
 - `@11ty/eleventy-plugin-rss`
   - Feed generation.
-  - Used for the canonical feeds at `/feed.xml`, `/article/feed.xml`,
-    `/note/feed.xml`.
+  - Used for the canonical feeds at:
+    - `/feed.xml`
+    - `/article/feed.xml`
+    - `/note/feed.xml`
 - `@11ty/eleventy-plugin-syntaxhighlight`
   - Syntax highlighting in article code blocks.
 - `@11ty/eleventy-img`
@@ -35,11 +37,11 @@ Minimal plugin set.
 
 ### Input and output
 
-- Input: `src/`.
-  - Contains templates, includes, and data files.
-- Content is read from `CONTENT_PATH`.
-  - The mechanism for reading it is open.
-  - See [`../design/architecture.md`](../design/architecture.md).
+- Input: the content directory at `CONTENT_PATH`, which is required.
+  - Only the content directories the contract defines are built.
+- Templates, includes, and data files live in `src/`.
+  - They are reached from the input by relative paths.
+- See [`../design/architecture.md`](../design/architecture.md).
 - Output: `_site/`.
   - Static HTML, CSS, assets ready to deploy.
   - Includes the `build-info.json` file (below).
@@ -87,7 +89,6 @@ Shape:
 
 ```json
 {
-  "content_ref": "abc123def456...",
   "renderer_ref": "fed654cba321...",
   "theme_version": "inline",
   "built_at": "2026-04-29T14:30Z"
@@ -96,22 +97,18 @@ Shape:
 
 Field semantics:
 
-- `content_ref`
-  - Git commit hash of `personal-site-content` the build read.
-  - The source of this value is open.
-  - It will come from whatever provides `CONTENT_PATH`.
 - `renderer_ref`
   - Git commit hash of this repo at build time.
   - Computed via `git rev-parse HEAD`.
 - `theme_version`
   - Pinned shared theme version, or `inline` if using in-repo CSS.
-  - See [`../design/css.md`](../design/css.md) for theme consumption
-    details.
+  - See [`../design/css.md`](../design/css.md).
+    - It covers theme consumption details.
 - `built_at`
   - ISO 8601 UTC timestamp at minute precision.
 
-It is for marcustack to answer "what was live
-on date X" and "what produced this build" queries.
+The content commit is recorded by marcustack, not in this file.
+This file tells marcustack which renderer produced a build.
 
 ## Local dev workflow
 

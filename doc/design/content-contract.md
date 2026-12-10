@@ -84,8 +84,13 @@ draft: false                # optional, default false
 ### Required vs optional
 
 - Article required: `post_type`, `title`, `date`.
-- Article optional: `slug`, `updated`, `summary`, `tag`, `syndication`,
-  `draft`.
+- Article optional:
+  - `slug`
+  - `updated`
+  - `summary`
+  - `tag`
+  - `syndication`
+  - `draft`
 - Note required: `post_type`, `date`, `id`.
 - Note optional: `tag`, `syndication`, `draft`, `in_reply_to`.
 
@@ -114,6 +119,13 @@ note/
 04/
 abc123.md
 ```
+
+Only the top-level directories listed there are content.
+Today those are `article` and `note`.
+The renderer ignores every other file and directory at the content root.
+Examples are a README, a license, or tooling.
+A new content type is added to this contract and to the renderer's
+allowlist together.
 
 ### Articles
 

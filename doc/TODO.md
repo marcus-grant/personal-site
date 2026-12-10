@@ -4,9 +4,11 @@ This is the plan of record, in order.
 Each entry is a sketch.
 A sketch gives scope, constraints, rulings it needs, and open questions.
 
-When an entry opens, its section is replaced by a full plan.
+When an entry opens, it is planned in full.
 The plan takes the shape that [`CONTRIBUTE.md`](./CONTRIBUTE.md) defines.
 It is signed off before any code is written.
+The closing `Pln:` commit deletes the entry.
+It also records plan updates for later entries.
 
 A stipulation in a sketch may conflict with the plan's spirit.
 That is raised with the maintainer, not implemented as written.
@@ -19,15 +21,14 @@ Features deferred past the MVP are listed in
 
 ## Planned PRs
 
-### ft/content-path
+### chr/lint
 
-- Decide how the renderer reads content at `CONTENT_PATH`.
-  - 11ty reads one input directory, with no multi-input support.
-  - Decide against the code.
-  - Record it in `design/architecture.md`.
-- Build from a content checkout through that mechanism.
-- Settle where the `content_ref` in `build-info.json` comes from.
-- Every entry that renders content depends on this one.
+- Add a linter to the pre-commit gate.
+- The tool and rule set are chosen in planning.
+- It lints all existing JavaScript.
+- CONTRIBUTE's gate list and build.md's recipe block change with it.
+- Some style rules stay review items.
+  - An example is blank lines between logical steps.
 
 ### ft/base-layout
 
@@ -47,7 +48,8 @@ Features deferred past the MVP are listed in
 - Add a `collection:` frontmatter key to the content contract.
   - Only the key.
   - The registry, pages, and validator stay deferred.
-- Needs `ft/content-path`.
+- Assign layouts from computed data, not frontmatter.
+  - See the findings in design/architecture.md.
 - Visual review applies.
 
 ### ft/css-foundation
@@ -69,6 +71,8 @@ Features deferred past the MVP are listed in
   - Commit date or build time.
 - The footer renders both.
 - Visual review applies.
+- build-info.json records only the renderer's commit.
+  - marcustack owns the content commit.
 
 ### ft/slash-pages
 
@@ -99,6 +103,10 @@ Features deferred past the MVP are listed in
 - `design/content-contract.md` also promises two more feeds.
   - They are `/article/feed.xml` and `/note/feed.xml`.
   - Build them, or record them as deferred in the contract.
+- The feed is a renderer-owned virtual template.
+  - Its body includes a file from the includes directory.
+  - Its collection glob is relative to the project root.
+  - See the findings in design/architecture.md.
 
 ### ft/plain-text-alternate
 

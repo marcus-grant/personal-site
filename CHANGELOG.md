@@ -13,12 +13,16 @@ This project adheres to [Semantic Versioning][semver].
 - `doc/CONTRIBUTE.md` and `doc/QA.md`.
 - The brennan.day reference note.
 - `doc/TODO.md`.
+- Building from the content checkout at CONTENT_PATH.
+- A content-type allowlist; other files in the content repo are not published.
 
 ### Changed
 
 - Renderer code relicensed to AGPL-3.0-or-later.
 - Docs now assign content staging and deploy to marcustack.
 - The test gate runs `node --test 'test/**/*.test.js'`.
+- Content markdown is no longer run through a template engine.
+- build-info.json no longer carries content_ref.
 
 ### Removed
 
