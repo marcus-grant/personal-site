@@ -30,7 +30,7 @@ import path from 'node:path';
  * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
  * a directory.
  */
-export function resolveContentDirs(contentPath, options = {}) {
+export function resolveContentDirs(contentPath, options) {
   const { includes, layouts, data, cwd = process.cwd() } = options;
 
   if (typeof contentPath !== 'string' || contentPath === '') {
