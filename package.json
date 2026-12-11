@@ -19,6 +19,7 @@
     "@11ty/eleventy-plugin-rss": "^2.0.2",
     "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
     "eslint": "^10.16.0",
     "eslint-plugin-jsdoc": "^65.7.5",
     "globals": "^17.15.0"
