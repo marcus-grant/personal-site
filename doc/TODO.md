@@ -21,14 +21,13 @@ Features deferred past the MVP are listed in
 
 ## Planned PRs
 
-### chr/lint
+### chr/strict-lint
 
-- Add a linter to the pre-commit gate.
-- The tool and rule set are chosen in planning.
-- It lints all existing JavaScript.
-- CONTRIBUTE's gate list and build.md's recipe block change with it.
-- Some style rules stay review items.
-  - An example is blank lines between logical steps.
+- Turn the lint rules up to strict and make strict the default.
+- Planning decides which rule sets strict means.
+  - ESLint ships no preset named strict.
+- Fix every violation the strict rules find in existing code.
+- The change lands with strict on in `eslint.config.js`.
 
 ### ft/base-layout
 
@@ -39,10 +38,41 @@ Features deferred past the MVP are listed in
   - Record it in the front-end section of `CONTRIBUTE.md`.
 - Visual review applies.
 
+### doc/post-contract
+
+- Rewrite `design/content-contract.md` for the post model.
+  - It must land before any content is rendered.
+- Every entry is a post, of one type for now.
+- Every post has one permanent permalink: `/post/YYYY/MM/DD/slug/`.
+  - The date is the original publish date, stored once.
+  - The slug is stored once.
+  - Neither is regenerated from editable fields.
+    - Correcting a title or a date never moves a URL.
+  - That promise is the contract; listings and feeds can change.
+  - This replaces the type-prefixed permalinks.
+- Articles and notes come later, following IndieWeb usage.
+  - A post with a title is an article; one without is a note.
+  - Markdown in the content repo is an article by default.
+  - `/article/` and `/note/` become listings and feeds.
+    - They point at `/post/` permalinks, never at second copies.
+  - The note key shape and how notes are created stay open.
+- Field names and how the stored date is held are open.
+  - Decide them against the code.
+  - Propose them to the maintainer before the contract changes.
+- Settle how article files are laid out on disk.
+  - The layout block shows `article/<year>/<slug>/index.md`.
+  - The prose says `article/<year>/<slug>.md`.
+  - The content repo uses `<slug>.md`.
+- Bring the feed list in `usage/build.md` in line.
+- Open: whether the contract moves to the content repo.
+  - It would move along with the future validator.
+  - The maintainer decides.
+
 ### ft/article-render
 
-- Render articles at `/article/<year>/<slug>/`.
+- Render posts at `/post/YYYY/MM/DD/slug/`.
   - This follows `design/content-contract.md`.
+  - It needs doc/post-contract merged first.
 - h-entry markup per `design/indieweb.md`.
   - It is pinned by structural tests.
 - Add a `collection:` frontmatter key to the content contract.
@@ -54,14 +84,24 @@ Features deferred past the MVP are listed in
 
 ### ft/css-foundation
 
-- Needs a ruling first.
-  - Gruvbox as the palette, or only a dark-mode reference.
+- Gruvbox is the palette in both light and dark modes.
+  - It follows brennan.day's earlier Gruvbox styling.
+  - See `design/brennan-day.md`.
+- Light mode does not use stock Gruvbox's cream background.
+  - It reads too yellow.
+  - Use a less yellow, paper-like tone that suits the other colors.
+  - Propose candidates for the maintainer's visual review.
+- Light-mode accents are adjusted for contrast.
+  - Stock Gruvbox light fails contrast.
+- A System 7 look is a medium-term goal, not the starting palette.
 - A semantic token layer, with no raw hex outside it.
 - About four numbered stylesheets in cascade order, no bundler.
 - An asset-hash filter for cache busting, test-driven.
 - Light-first with a dark override.
   - Accents swap roles.
 - Bring `design/css.md` in line with these rules.
+- Update the palette note in `design/brennan-day.md`.
+  - It still calls the palette open.
 - Visual review applies.
 
 ### ft/build-footer
@@ -99,10 +139,10 @@ Features deferred past the MVP are listed in
 
 ### ft/feed
 
-- One feed at `/feed.xml`.
-- `design/content-contract.md` also promises two more feeds.
-  - They are `/article/feed.xml` and `/note/feed.xml`.
-  - Build them, or record them as deferred in the contract.
+- One feed at `/feed.xml`, covering every post.
+- Per-type feeds wait for the article and note types.
+  - They will sit at `/article/feed.xml` and `/note/feed.xml`.
+  - Their entries link to `/post/` permalinks.
 - The feed is a renderer-owned virtual template.
   - Its body includes a file from the includes directory.
   - Its collection glob is relative to the project root.

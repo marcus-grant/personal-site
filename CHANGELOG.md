@@ -15,6 +15,9 @@ This project adheres to [Semantic Versioning][semver].
 - `doc/TODO.md`.
 - Building from the content checkout at CONTENT_PATH.
 - A content-type allowlist; other files in the content repo are not published.
+- ESLint in the pre-commit gate.
+  - JSDoc is required on exported functions.
+- `jsconfig.json` for editor type checking of JSDoc types.
 
 ### Changed
 
@@ -23,6 +26,10 @@ This project adheres to [Semantic Versioning][semver].
 - The test gate runs `node --test 'test/**/*.test.js'`.
 - Content markdown is no longer run through a template engine.
 - build-info.json no longer carries content_ref.
+- The gate runs ESLint before the tests.
+- Node 22.13.0 or later is required.
+- `resolveContentDirs` requires its options argument.
+- CONTRIBUTE's code conventions cover JSDoc and the linter.
 
 ### Removed
 
