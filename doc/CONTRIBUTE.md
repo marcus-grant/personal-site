@@ -482,8 +482,16 @@ That covers code, comments, docs, and commit messages.
 Code conventions:
 
 - Match the patterns and formatting of neighboring files.
-  - There is no formatter yet.
+  - There is no separate formatter.
+  - The linter's style rules play that role.
 - Verify a dependency is declared in `package.json` before using it.
+- The linter uses the neostandard preset, with semicolons enforced.
+  - Two of its style rules are overridden.
+  - Trailing commas are required in multi-line literals and calls.
+    - An addition then changes one line in a diff, not two.
+  - Named functions take no space before their parentheses.
+    - Anonymous functions and async arrows take one.
+  - `npx eslint --fix` applies most style rules automatically.
 - Exported functions carry JSDoc.
   - It is a `/** */` block, not a plain `/* */` comment.
   - It has `@param` for each parameter and `@returns`.
@@ -492,14 +500,23 @@ Code conventions:
 - Leave it better.
   - Any function a change touches gets JSDoc if it lacks one.
   - This includes functions that are not exported.
+  - A mechanical sweep does not count as touching a function.
+    - Examples are quote or formatting changes across a file.
   - It is checked in review, since the linter covers only exports.
 - Blank lines separate the logical steps of a function.
   - A value computed only for the next statement sits directly against it.
   - No blank line separates the two.
   - No linter rule expresses this, so it is checked in review.
-- `jsconfig.json` turns on type checking of JSDoc types in editors.
+- `jsconfig.json` turns on strict type checking in editors.
+  - It covers only the files in its `include` list.
   - It is an editor aid only.
   - Type checking is not part of the pre-commit gate.
+- The strict list only grows.
+  - A new module starts on the list.
+  - An existing file joins in its own commit, which fixes its errors.
+  - A file joins once making it strict is worth the effort.
+  - `eleventy.config.js` stays off the list.
+    - Eleventy's configuration API has no types the checker can read.
 
 ## File headers
 
