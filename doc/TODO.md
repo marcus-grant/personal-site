@@ -21,14 +21,6 @@ Features deferred past the MVP are listed in
 
 ## Planned PRs
 
-### chr/strict-lint
-
-- Turn the lint rules up to strict and make strict the default.
-- Planning decides which rule sets strict means.
-  - ESLint ships no preset named strict.
-- Fix every violation the strict rules find in existing code.
-- The change lands with strict on in `eslint.config.js`.
-
 ### ft/base-layout
 
 - Base layout with head, header, and footer partials.
@@ -152,6 +144,27 @@ Features deferred past the MVP are listed in
 
 - A plain-text version of each article, linked as an alternate.
 - Design open: what text, at what URL, linked how.
+
+### tst/strict-tests
+
+- Bring the test files onto the strict type-checking list.
+  - `test/config/content-path.test.js` had 32 strict errors.
+  - `test/config/build.test.js` had 18.
+- Judge each file on its own.
+  - A file joins only if making it strict is worth the effort.
+  - See the ratchet rules in `CONTRIBUTE.md`.
+- Each file that joins does so in its own commit.
+
+### chr/curated-lint
+
+- Add a curated, named list of lint rules.
+  - Each rule is chosen for the defects it catches.
+  - The list changes only when someone edits it.
+- Planning decides whether it extends the preset or replaces it.
+- Deferred until the code shows which rules matter.
+- ESLint's `all` config is not an option.
+  - It turns on rules that conflict with each other.
+  - It changes with every ESLint release.
 
 ### doc/micropub-plan
 

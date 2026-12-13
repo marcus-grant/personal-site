@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning][semver].
 - ESLint in the pre-commit gate.
   - JSDoc is required on exported functions.
 - `jsconfig.json` for editor type checking of JSDoc types.
+- The neostandard lint preset, with two style overrides.
 
 ### Changed
 
@@ -30,6 +31,8 @@ This project adheres to [Semantic Versioning][semver].
 - Node 22.13.0 or later is required.
 - `resolveContentDirs` requires its options argument.
 - CONTRIBUTE's code conventions cover JSDoc and the linter.
+- Editor type checking is strict, over a list of files that only grows.
+- CONTRIBUTE records the lint preset and the strict list rules.
 
 ### Removed
 
