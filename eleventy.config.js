@@ -1,8 +1,23 @@
+/*
+ * Eleventy configuration: builds src/ with the content checkout mounted
+ * inside it.
+ * Author: Marcus Grant
+ * Created: 2026-06-09
+ * License: AGPL-3.0-or-later
+ * Revised: 2026-12-13
+ */
+
+import path from 'node:path';
 import {
   CONTENT_DIRS,
   contentIgnores,
-  resolveContentDirs,
+  resolveContentPath,
 } from './config/content-path.js';
+import {
+  MOUNT_DIR,
+  contentPermalink,
+  mountContent,
+} from './config/content-mount.js';
 import rssPlugin from '@11ty/eleventy-plugin-rss';
 import syntaxHighlightPlugin from '@11ty/eleventy-plugin-syntaxhighlight';
 import Image from '@11ty/eleventy-img';
@@ -39,39 +54,52 @@ async function imageShortcode(src, alt, sizes = '100vw') {
  * @property {string} htmlTemplateEngine Template engine for html files.
  */
 
+/** Eleventy's input directory, relative to the project root. */
+const INPUT = 'src';
+
 /**
  * Applies the content, plugin, shortcode, and passthrough settings to an
  * Eleventy configuration.
+ * Mounts the content checkout at src/content before Eleventy reads the
+ * input, and maps mounted pages to URLs without the mount prefix.
  * @param {object} eleventyConfig The Eleventy configuration object.
  * @param {object} options Locations the build reads from.
  * @param {string | undefined} options.contentPath Path to the content
  * checkout.
- * @param {string} options.includes Includes directory, relative to cwd.
- * @param {string} options.layouts Layouts directory, relative to cwd.
- * @param {string} options.data Data directory, relative to cwd.
- * @param {string} options.asset Asset directory, relative to cwd.
  * @returns {EleventyReturn} The Eleventy return configuration.
  * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
- * a directory.
+ * a directory, or when the mount cannot be made.
  */
 export function configure(eleventyConfig, options) {
-  const dirs = resolveContentDirs(options.contentPath, {
-    includes: options.includes,
-    layouts: options.layouts,
-    data: options.data,
-  });
+  const content = resolveContentPath(options.contentPath);
+  const mount = path.resolve(INPUT, MOUNT_DIR);
+  mountContent(content, mount);
 
-  eleventyConfig.setInputDirectory(dirs.input);
-  eleventyConfig.setIncludesDirectory(dirs.includes);
-  eleventyConfig.setLayoutsDirectory(dirs.layouts);
-  eleventyConfig.setDataDirectory(dirs.data);
+  eleventyConfig.setInputDirectory(INPUT);
+  eleventyConfig.setIncludesDirectory('_include');
+  eleventyConfig.setLayoutsDirectory('_layout');
+  eleventyConfig.setDataDirectory('_data');
   eleventyConfig.setOutputDirectory('_site');
 
+  // Eleventy reads the root .gitignore by default, which lists the
+  // mount, so it would build no content. Every other entry sits outside
+  // the input, so Eleventy loses nothing by not reading it.
+  eleventyConfig.setUseGitIgnore(false);
+
   // Ignores resolve against the project root, so they are cwd-relative.
-  const ignores = contentIgnores(dirs.input, CONTENT_DIRS, process.cwd());
+  const ignores = contentIgnores(mount, CONTENT_DIRS, process.cwd());
   for (const ignore of ignores) {
     eleventyConfig.ignores.add(ignore);
   }
+
+  // The asset directory sits inside the input, so a file there with a
+  // template extension would also be rendered as a page. Assets are
+  // only copied, by the passthrough below.
+  eleventyConfig.ignores.add(`${INPUT}/asset/**`);
+
+  // A permalink function in global data: templates with their own
+  // permalink outrank it, and it returns undefined outside the mount.
+  eleventyConfig.addGlobalData('permalink', () => contentPermalink);
 
   // Plugins
   eleventyConfig.addPlugin(rssPlugin);
@@ -80,9 +108,8 @@ export function configure(eleventyConfig, options) {
   // Shortcodes
   eleventyConfig.addAsyncShortcode('image', imageShortcode);
 
-  // Passthrough copy, mapped explicitly because the asset directory
-  // is outside the input directory.
-  eleventyConfig.addPassthroughCopy({ [options.asset]: 'asset' });
+  // Passthrough copy, mapped explicitly to /asset/.
+  eleventyConfig.addPassthroughCopy({ [`${INPUT}/asset`]: 'asset' });
 
   return {
     templateFormats: ['njk', 'md', 'html'],
@@ -93,18 +120,14 @@ export function configure(eleventyConfig, options) {
 
 /**
  * Eleventy entry point.
- * Configures the build from CONTENT_PATH and the default source layout.
+ * Configures the build from CONTENT_PATH.
  * @param {object} eleventyConfig The Eleventy configuration object.
  * @returns {EleventyReturn} The Eleventy return configuration.
  * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
- * a directory.
+ * a directory, or when the mount cannot be made.
  */
 export default function (eleventyConfig) {
   return configure(eleventyConfig, {
     contentPath: process.env.CONTENT_PATH,
-    includes: 'src/_include',
-    layouts: 'src/_layout',
-    data: 'src/_data',
-    asset: 'src/asset',
   });
 }

@@ -1,66 +1,41 @@
 /*
- * Resolve CONTENT_PATH into the directories Eleventy needs.
+ * Resolve CONTENT_PATH and the content entries Eleventy ignores.
  * Author: Marcus Grant
  * Created: 2026-12-09
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-13
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * @typedef {object} ContentDirs
- * @property {string} input Absolute input directory.
- * @property {string} includes Includes directory, relative to input.
- * @property {string} layouts Layouts directory, relative to input.
- * @property {string} data Data directory, relative to input.
- */
-
-/**
- * Returns the absolute input directory and the renderer directories
- * relative to it.
+ * Returns the absolute path of the content checkout.
  * @param {string | undefined} contentPath Path to the content checkout.
- * @param {object} options Renderer directories and resolution base.
- * @param {string} options.includes Includes directory, relative to cwd.
- * @param {string} options.layouts Layouts directory, relative to cwd.
- * @param {string} options.data Data directory, relative to cwd.
- * @param {string} [options.cwd] Base for relative paths.
+ * @param {string} [cwd] Base for a relative path.
  * Defaults to process.cwd().
- * @returns {ContentDirs} The resolved directories.
+ * @returns {string} The absolute content directory.
  * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
  * a directory.
  */
-export function resolveContentDirs(contentPath, options) {
-  const { includes, layouts, data, cwd = process.cwd() } = options;
-
+export function resolveContentPath(contentPath, cwd = process.cwd()) {
   if (typeof contentPath !== 'string' || contentPath === '') {
     throw new Error('CONTENT_PATH is not set');
   }
 
-  const input = path.resolve(cwd, contentPath);
+  const dir = path.resolve(cwd, contentPath);
   let stat;
   try {
-    stat = fs.statSync(input);
+    stat = fs.statSync(dir);
   } catch {
-    throw new Error(`CONTENT_PATH does not exist: ${input}`);
+    throw new Error(`CONTENT_PATH does not exist: ${dir}`);
   }
 
   if (!stat.isDirectory()) {
-    throw new Error(`CONTENT_PATH is not a directory: ${input}`);
+    throw new Error(`CONTENT_PATH is not a directory: ${dir}`);
   }
 
-  /**
-   * Maps a cwd-relative directory to a path relative to the input.
-   * @param {string} dir Directory, relative to cwd.
-   * @returns {string} The directory, relative to the input directory.
-   */
-  const rel = (dir) => path.relative(input, path.resolve(cwd, dir));
-  return {
-    input,
-    includes: rel(includes),
-    layouts: rel(layouts),
-    data: rel(data),
-  };
+  return dir;
 }
 
 export const CONTENT_DIRS = ['article', 'note'];
