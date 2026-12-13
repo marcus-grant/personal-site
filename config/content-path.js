@@ -49,6 +49,11 @@ export function resolveContentDirs(contentPath, options) {
     throw new Error(`CONTENT_PATH is not a directory: ${input}`);
   }
 
+  /**
+   * Maps a cwd-relative directory to a path relative to the input.
+   * @param {string} dir Directory, relative to cwd.
+   * @returns {string} The directory, relative to the input directory.
+   */
   const rel = (dir) => path.relative(input, path.resolve(cwd, dir));
   return {
     input,
