@@ -25,9 +25,15 @@ Features deferred past the MVP are listed in
 
 - Base layout with head, header, and footer partials.
 - A trimmed site data file with title, URL, language, and author.
-  - The URL is `https://marcusgrant.se`, even before it serves.
-- Choose the DOM-parsing tool for structural tests.
+  - The URL is `https://marcusgrant.se`, the canonical apex.
+- A placeholder home page at `/`, the layout's first page.
+  - An ordinary template in `src/`.
+  - It gives visual review a page from the first commit.
+- linkedom is the DOM-parsing tool for structural tests.
   - Record it in the front-end section of `CONTRIBUTE.md`.
+- Compact the lint conventions in `CONTRIBUTE.md`.
+  - Keep the preset's name and each override's reason.
+  - Point at `eslint.config.js` for the exact settings.
 - Visual review applies.
 
 ### doc/post-contract
@@ -51,10 +57,15 @@ Features deferred past the MVP are listed in
 - Field names and how the stored date is held are open.
   - Decide them against the code.
   - Propose them to the maintainer before the contract changes.
-- Settle how article files are laid out on disk.
+- Settle how post files are laid out on disk.
   - The layout block shows `article/<year>/<slug>/index.md`.
   - The prose says `article/<year>/<slug>.md`.
   - The content repo uses `<slug>.md`.
+  - Output paths come from permalink rules, never from folders.
+    - So the layout serves authoring only.
+  - Leaning: no type folders, with the type held in metadata.
+    - `CONTENT_DIRS` would then name one posts directory.
+    - Open: whether a creation-date tree stays below it.
 - Bring the feed list in `usage/build.md` in line.
 - Open: whether the contract moves to the content repo.
   - It would move along with the future validator.
@@ -65,6 +76,8 @@ Features deferred past the MVP are listed in
 - Render posts at `/post/YYYY/MM/DD/slug/`.
   - This follows `design/content-contract.md`.
   - It needs doc/post-contract merged first.
+- Replace the permalink rule that keeps content's input paths.
+  - `contentPermalink` in `config/content-mount.js` gives way.
 - h-entry markup per `design/indieweb.md`.
   - It is pinned by structural tests.
 - Add a `collection:` frontmatter key to the content contract.
@@ -122,11 +135,14 @@ Features deferred past the MVP are listed in
 - The webmention link tag for webmention.io.
 - Homepage h-card and rel-me links from an identity data file.
   - This follows `design/indieweb.md`.
-- The Bluesky DID file.
+- No Bluesky DID file in the build.
+  - The handle is the apex, verified by a DNS TXT record.
+  - marcustack manages that record.
+- Bring the lists in `design/indieweb.md` in line with the list rule.
+  - Several still use wrapped continuation lines.
 - Acceptance waits on marcusgrant.se serving this site.
   - webmention.io registration
   - The rel-me round trip with each silo
-  - The DID resolving under the domain
 - Serving the domain belongs to marcustack, not this repo.
 
 ### ft/feed
@@ -135,9 +151,9 @@ Features deferred past the MVP are listed in
 - Per-type feeds wait for the article and note types.
   - They will sit at `/article/feed.xml` and `/note/feed.xml`.
   - Their entries link to `/post/` permalinks.
-- The feed is a renderer-owned virtual template.
-  - Its body includes a file from the includes directory.
+- The feed is an ordinary template in `src/`.
   - Its collection glob is relative to the project root.
+    - Content is matched as `src/content/...` paths.
   - See the findings in design/architecture.md.
 
 ### ft/plain-text-alternate
@@ -148,11 +164,13 @@ Features deferred past the MVP are listed in
 ### tst/strict-tests
 
 - Bring the test files onto the strict type-checking list.
-  - `test/config/content-path.test.js` had 32 strict errors.
-  - `test/config/build.test.js` had 18.
 - Judge each file on its own.
   - A file joins only if making it strict is worth the effort.
   - See the ratchet rules in `CONTRIBUTE.md`.
+- Tests that import `eleventy.config.js` cannot join yet.
+  - That includes `test/config/build.test.js`.
+  - They wait for Eleventy to publish types.
+- `test/config/content-path.test.js` is the candidate.
 - Each file that joins does so in its own commit.
 
 ### chr/curated-lint
