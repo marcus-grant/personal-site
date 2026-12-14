@@ -1,0 +1,13 @@
+{#
+ # Base layout every page renders through.
+ # Author: Marcus Grant
+ # Created: 2026-12-13
+ # License: AGPL-3.0-or-later
+ #}
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+{% include "head.njk" %}
+<body>
+{{ content | safe }}
+</body>
+</html>
