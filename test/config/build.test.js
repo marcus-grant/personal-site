@@ -3,48 +3,22 @@
  * Author: Marcus Grant
  * Created: 2026-12-09
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-13
+ * Revised: 2026-12-14
  */
 
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import Eleventy from '@11ty/eleventy';
 
 import { configure } from '../../eleventy.config.js';
 import { MOUNT_DIR } from '../../config/content-mount.js';
+import { makeTree } from '../helper/tree.js';
 
-const fixture = path.resolve('test/fixture');
-const repoGitignore = path.resolve('.gitignore');
+const fixtureRenderer = path.resolve('test/fixture/renderer');
 const configPath = path.resolve('eleventy.config.js');
 const repoCwd = process.cwd();
-
-/**
- * @typedef {object} Tree
- * @property {string} root Temporary directory holding the tree.
- * @property {string} site Renderer tree, used as the working directory.
- * @property {string} content Content checkout beside the renderer.
- */
-
-/**
- * Builds a renderer tree and a content checkout whose name extends the
- * renderer's, under the OS temp directory.
- * @returns {Tree} The paths of the tree.
- */
-function makeTree() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'build-'));
-  const site = path.join(root, 'site');
-  const content = path.join(root, 'site-content');
-
-  fs.cpSync(path.join(fixture, 'renderer'), path.join(site, 'src'), {
-    recursive: true,
-  });
-  fs.cpSync(path.join(fixture, 'content'), content, { recursive: true });
-  fs.copyFileSync(repoGitignore, path.join(site, '.gitignore'));
-  return { root, site, content };
-}
 
 /**
  * Lists every file under a directory, recursively.
@@ -64,7 +38,7 @@ describe('content beside a renderer named like it', () => {
   let results;
 
   before(async () => {
-    tree = makeTree();
+    tree = makeTree(fixtureRenderer);
     priorPath = process.env.CONTENT_PATH;
     process.env.CONTENT_PATH = tree.content;
     process.chdir(tree.site);
@@ -128,7 +102,7 @@ describe('build through configure()', () => {
   const read = (file) => fs.readFileSync(path.join(out, file), 'utf8');
 
   before(async () => {
-    tree = makeTree();
+    tree = makeTree(fixtureRenderer);
     out = path.join(tree.root, 'out');
     mount = path.join(tree.site, 'src', MOUNT_DIR);
     process.chdir(tree.site);
