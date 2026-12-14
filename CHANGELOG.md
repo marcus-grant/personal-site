@@ -19,6 +19,7 @@ This project adheres to [Semantic Versioning][semver].
   - JSDoc is required on exported functions.
 - `jsconfig.json` for editor type checking of JSDoc types.
 - The neostandard lint preset, with two style overrides.
+- `src/content`, where the build mounts the content checkout.
 
 ### Changed
 
@@ -33,6 +34,13 @@ This project adheres to [Semantic Versioning][semver].
 - CONTRIBUTE's code conventions cover JSDoc and the linter.
 - Editor type checking is strict, over a list of files that only grows.
 - CONTRIBUTE records the lint preset and the strict list rules.
+- `src/` is the Eleventy input root; content is mounted inside it.
+  - Builds no longer fail on a content path named like the renderer's.
+- Content keeps its output paths through a permalink rule.
+- Eleventy no longer reads `.gitignore`.
+- Assets are copied only, never rendered as pages.
+- `resolveContentPath` replaces `resolveContentDirs`.
+- Docs record the canonical apex host and DNS-verified Bluesky handle.
 
 ### Removed
 

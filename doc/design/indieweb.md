@@ -9,6 +9,13 @@ durable identity.
 Silo accounts (Mastodon, Bluesky, etc.) are syndication targets that can
 change without touching the canonical.
 
+## Canonical host
+
+The canonical host is the apex, <https://marcusgrant.se>.
+
+- `www.marcusgrant.se` redirects to the apex.
+- marcustack owns the DNS records and the redirect.
+
 ## h-card on the homepage
 
 The homepage renders an `h-card` representing the site owner.
@@ -90,13 +97,11 @@ The anchor surface area:
 
 ### Bluesky
 
-A static file at `/.well-known/atproto-did` containing the Bluesky DID
-verifies the domain handle.
-Bluesky checks this file to confirm that `marcusgrant.se` (or a chosen
-subdomain handle) belongs to the configured DID.
-
-File approach over DNS TXT record because the static-site model makes
-serving a file simpler than orchestrating DNS at deploy time.
+The Bluesky handle is the apex, `marcusgrant.se`.
+A DNS TXT record at `_atproto.marcusgrant.se` holds the Bluesky DID and
+verifies the handle.
+marcustack manages that record along with the rest of the DNS.
+The build emits no `/.well-known/atproto-did` file.
 
 ### Mastodon
 
@@ -121,15 +126,14 @@ silos:
     handle: marcusgrant.se
     url: https://bsky.app/profile/marcusgrant.se
     rel_me: true
-    atproto_did: did:plc:xxxxxxxxxxxxxxxxxxxxxxxx
   - name: GitHub
     handle: marcusgrant
     url: https://github.com/marcusgrant
     rel_me: true
 ```
 
-The h-card rel-me links, the `/.well-known/atproto-did` file content,
-and any future per-silo markup all render from this single source.
+The h-card rel-me links and any future per-silo markup all render from
+this single source.
 Migrating instances or changing platforms means editing one file.
 
 ### Verification roundtrip

@@ -3,6 +3,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-09
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-13
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -14,14 +15,8 @@ import path from 'node:path';
 import {
   CONTENT_DIRS,
   contentIgnores,
-  resolveContentDirs,
+  resolveContentPath,
 } from '../../config/content-path.js';
-
-const renderer = {
-  includes: 'src/_include',
-  layouts: 'src/_layout',
-  data: 'src/_data',
-};
 
 let root;
 let cwd;
@@ -42,19 +37,17 @@ after(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-describe('resolveContentDirs errors', () => {
-  const opts = () => ({ ...renderer, cwd });
-
+describe('resolveContentPath errors', () => {
   it('throws when contentPath is undefined', () => {
     assert.throws(
-      () => resolveContentDirs(undefined, opts()),
+      () => resolveContentPath(undefined, cwd),
       (e) => e instanceof Error && e.message.includes('CONTENT_PATH'),
     );
   });
 
   it('throws when contentPath is an empty string', () => {
     assert.throws(
-      () => resolveContentDirs('', opts()),
+      () => resolveContentPath('', cwd),
       (e) => e instanceof Error && e.message.includes('CONTENT_PATH'),
     );
   });
@@ -62,7 +55,7 @@ describe('resolveContentDirs errors', () => {
   it('throws naming a path that does not exist', () => {
     const missing = path.join(root, 'missing');
     assert.throws(
-      () => resolveContentDirs(missing, opts()),
+      () => resolveContentPath(missing, cwd),
       (e) =>
         e instanceof Error &&
         e.message.includes('CONTENT_PATH') &&
@@ -72,43 +65,24 @@ describe('resolveContentDirs errors', () => {
 
   it('throws when contentPath is a regular file', () => {
     assert.throws(
-      () => resolveContentDirs(file, opts()),
+      () => resolveContentPath(file, cwd),
       (e) => e instanceof Error && e.message.includes('CONTENT_PATH'),
     );
   });
 });
 
-describe('resolveContentDirs resolution', () => {
-  const opts = () => ({ ...renderer, cwd });
-
+describe('resolveContentPath resolution', () => {
   it('returns an absolute directory unchanged', () => {
-    assert.equal(resolveContentDirs(content, opts()).input, content);
+    assert.equal(resolveContentPath(content, cwd), content);
   });
 
   it('resolves a relative directory against cwd', () => {
-    const result = resolveContentDirs('../content', opts());
-    assert.equal(result.input, content);
+    assert.equal(resolveContentPath('../content', cwd), content);
   });
 
   it('gives the same result with a trailing slash', () => {
-    const plain = resolveContentDirs(content, opts());
-    const slashed = resolveContentDirs(content + path.sep, opts());
-    assert.deepEqual(slashed, plain);
+    assert.equal(resolveContentPath(content + path.sep, cwd), content);
   });
-});
-
-describe('resolveContentDirs renderer directories', () => {
-  for (const name of ['includes', 'layouts', 'data']) {
-    it(`makes ${name} relative to input`, () => {
-      const options = { ...renderer, cwd };
-      const result = resolveContentDirs(content, options);
-      assert.ok(result[name].startsWith('..'));
-      assert.equal(
-        path.resolve(result.input, result[name]),
-        path.resolve(options.cwd, options[name]),
-      );
-    });
-  }
 });
 
 describe('contentIgnores', () => {

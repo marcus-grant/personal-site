@@ -8,5 +8,9 @@
     "strict": true,
     "maxNodeModuleJsDepth": 0
   },
-  "include": ["config/content-path.js"]
+  "include": [
+    "config/content-mount.js",
+    "config/content-path.js",
+    "test/config/content-mount.test.js"
+  ]
 }

@@ -10,6 +10,9 @@ venv/
 # 11ty build output
 _site/
 
+# Content checkout, mounted by the renderer as a symbolic link
+/src/content
+
 # Eleventy cache
 .cache/
 

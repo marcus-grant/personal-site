@@ -306,6 +306,10 @@ An ordinal loses meaning when the sequence shifts.
 ## Boundaries
 
 The renderer only consumes `CONTENT_PATH`.
+It mounts that checkout internally, as `src/content`.
+`src/content` points outside the repository, so nothing is ever written
+through it.
+See `design/architecture.md` for the mechanism.
 Staging content and deploying belong to marcustack.
 Its repository is <https://github.com/marcus-grant/marcustack>.
 
@@ -517,6 +521,9 @@ Code conventions:
   - A file joins once making it strict is worth the effort.
   - `eleventy.config.js` stays off the list.
     - Eleventy's configuration API has no types the checker can read.
+  - A test that imports `eleventy.config.js` stays off the list.
+    - Type checking also checks every file a listed file imports.
+    - Listing the test would check `eleventy.config.js` too.
 
 ## File headers
 
