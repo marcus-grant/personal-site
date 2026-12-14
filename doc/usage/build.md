@@ -37,10 +37,12 @@ Minimal plugin set.
 
 ### Input and output
 
-- Input: the content directory at `CONTENT_PATH`, which is required.
+- Input: `src/` in this repo.
+  - Templates, includes, data files and assets live in it.
+- Content: the checkout at `CONTENT_PATH`, which is required.
+  - Each build links it in at `src/content`.
+  - The link is gitignored, and a build leaves it in place.
   - Only the content directories the contract defines are built.
-- Templates, includes, and data files live in `src/`.
-  - They are reached from the input by relative paths.
 - See [`../design/architecture.md`](../design/architecture.md).
 - Output: `_site/`.
   - Static HTML, CSS, assets ready to deploy.
@@ -119,7 +121,8 @@ This file tells marcustack which renderer produced a build.
 
 Typical loop:
 
-1. Edit a file in the content repo (sibling checkout) or in this repo.
+1. Edit a file in the content repo or in this repo.
+   - Content is edited in its own sibling checkout.
 2. The dev server picks up changes via 11ty's file watcher and rebuilds.
 3. The browser reloads automatically.
 
