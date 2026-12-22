@@ -1,0 +1,22 @@
+{#
+ # Site header: the title link and an optional breadcrumb trail.
+ # Shared with Jinja2: keep to the subset both engines render alike.
+ # Reads only navbar: title, href, and trail, a list of { href, label }.
+ # Author: Marcus Grant
+ # Created: 2026-12-22
+ # License: AGPL-3.0-or-later
+ #}
+<header class="navbar">
+<div class="navbar__inner">
+<a class="navbar__title" href="{{ navbar.href }}">{{ navbar.title }}</a>
+{% if navbar.trail | length %}
+<nav class="navbar__trail" aria-label="Breadcrumb">
+<ol>
+{% for crumb in navbar.trail %}
+<li class="navbar__crumb"><a href="{{ crumb.href }}"{% if loop.last %} aria-current="page"{% endif %}>{{ crumb.label }}</a></li>
+{% endfor %}
+</ol>
+</nav>
+{% endif %}
+</div>
+</header>

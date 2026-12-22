@@ -14,6 +14,7 @@
     "test/config/content-mount.test.js",
     "test/helper/jinja.js",
     "test/helper/jinja.test.js",
-    "test/helper/tree.js"
+    "test/helper/tree.js",
+    "test/include/shared.test.js"
   ]
 }

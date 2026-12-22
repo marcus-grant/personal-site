@@ -3,7 +3,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-13
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-14
+ * Revised: 2026-12-22
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -99,5 +99,64 @@ describe('base layout', () => {
     const titles = document.querySelectorAll('title');
     assert.equal(titles.length, 1);
     assert.equal(titles[0].textContent, site.title);
+  });
+
+  it('writes nothing from the includes directory to the output', () => {
+    // Guards Eleventy's behaviour; the partial in the tree gives it meaning.
+    assert.ok(
+      fs.existsSync(path.join(tree.site, 'src/_include/shared/navbar.html')),
+    );
+    assert.ok(!fs.existsSync(path.join(out, '_include')));
+  });
+});
+
+describe('header', () => {
+  it('links the site title to the home page', () => {
+    const title = document.querySelector(
+      'body > header.navbar > .navbar__inner > a.navbar__title',
+    );
+    assert.equal(title?.getAttribute('href'), '/');
+    assert.equal(title?.textContent, site.title);
+  });
+
+  it('renders no trail nav when the trail is empty', () => {
+    assert.ok(document.querySelector('body > header.navbar'));
+    assert.equal(document.querySelector('.navbar__trail'), null);
+  });
+});
+
+describe('footer', () => {
+  it('states the copyright holder', () => {
+    const footer = document.querySelector('body > footer.footer');
+    assert.ok(footer?.textContent.includes(`Copyright ${site.author}`));
+  });
+
+  it('links each license name to its text', () => {
+    assert.ok(site.license.length > 0);
+    for (const license of site.license) {
+      const link = document.querySelector(
+        `footer.footer a[href="${license.href}"]`,
+      );
+      assert.equal(link?.textContent, license.name);
+    }
+  });
+
+  it('links to the renderer source repository', () => {
+    const link = document.querySelector(
+      `footer.footer a[href="${site.source.href}"]`,
+    );
+    assert.equal(link?.textContent, site.source.label);
+  });
+});
+
+describe('main', () => {
+  it('holds the page content', () => {
+    const heading = document.querySelector('body > main > h1');
+    assert.equal(heading?.textContent, site.title);
+  });
+
+  it('sits between the header and the footer', () => {
+    const order = [...document.body.children].map((el) => el.tagName);
+    assert.deepEqual(order, ['HEADER', 'MAIN', 'FOOTER']);
   });
 });

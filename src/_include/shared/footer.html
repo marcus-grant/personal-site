@@ -1,0 +1,14 @@
+{#
+ # Site footer: copyright, licenses, and the source repository link.
+ # Shared with Jinja2: keep to the subset both engines render alike.
+ # Reads only footer: holder, license, a list of { scope, name, href },
+ # and source, { label, href }.
+ # Author: Marcus Grant
+ # Created: 2026-12-22
+ # License: AGPL-3.0-or-later
+ #}
+<footer class="footer">
+<p>Copyright {{ footer.holder }}.
+{% for license in footer.license %}{{ license.scope }}: <a href="{{ license.href }}">{{ license.name }}</a>.
+{% endfor %}<a href="{{ footer.source.href }}">{{ footer.source.label }}</a></p>
+</footer>
