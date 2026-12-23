@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: refuses commits on main, and runs the quality
+# gate, `just check`, on any other branch or a detached HEAD.
+# Author: Marcus Grant
+# Created: 2026-12-23
+# License: AGPL-3.0-or-later
+
+set -euo pipefail
+
+# Empty on a detached HEAD, which is treated like a branch.
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+
+if [ "$branch" = main ]; then
+  echo "pre-commit: commits on main are refused; use a branch." >&2
+  exit 1
+fi
+
+# Git sets GIT_INDEX_FILE, and sometimes GIT_DIR, for hooks.
+# Left set, a test that runs git elsewhere could write to this
+# repository.
+local_vars=$(git rev-parse --local-env-vars)
+# shellcheck disable=SC2086 # One name per word.
+unset $local_vars
+
+if ! just check; then
+  echo "pre-commit: just check failed; commit refused." >&2
+  exit 1
+fi

@@ -3,6 +3,10 @@
 
 default: build
 
+# Activate the tracked git hooks in this clone.
+setup:
+    git config --local core.hooksPath script/hook
+
 # Build the static site.
 build:
     npx @11ty/eleventy
