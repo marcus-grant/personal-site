@@ -255,3 +255,90 @@ If a condition remains, the change is returned.
 Approval belongs to the maintainer alone.
 A reviewer's sign-off is a recommendation to the maintainer.
 It never merges or commits anything.
+
+## Per-PR review
+
+A development session builds a whole PR with few interruptions.
+A reviewer session reviews it once the commits are pushed.
+Open: whether this replaces per-commit review or is chosen per PR.
+
+### Roles
+
+- The maintainer decides scope, can stop a run, approves and merges.
+- The developer is a Claude Code session on the maintainer's machine.
+  - It plans, implements, commits and pushes the PR's commits.
+- The reviewer is a separate session.
+  - It shapes the PR, helps brief the developer, and reviews.
+  - It reads CONTRIBUTE.md and this document before anything else.
+
+### Repository prerequisites
+
+A repository uses this workflow only when all of these hold.
+
+- `just setup` activates the tracked hooks through `core.hooksPath`.
+- A commit-msg hook validates every message against CONTRIBUTE.md.
+- A pre-commit hook runs `just check`, so a red commit cannot be made.
+- `.claude/settings.json` denies hook bypasses to the developer.
+  - `git commit --no-verify` and `git commit -n`.
+  - Any per-command override of `core.hooksPath`.
+- CI on every PR runs `just check` and validates every commit message.
+  - Only this layer cannot be bypassed locally.
+
+### Before the run
+
+- The reviewer shapes the PR as ordered commits with a spec for each.
+- The developer plans every commit in one plan.
+- The reviewer reviews the plan in one pass and returns or signs off.
+- The developer checks that the hooks are active before any commit.
+  - If they are not, it stops and reports.
+
+### The run
+
+- Each commit follows red, green, refactor.
+- The developer writes each message to CONTRIBUTE.md's format.
+- It commits on the feature branch and pushes, one commit at a time.
+- It opens the PR as a draft with its first push.
+- After each commit it posts that commit's report as a PR comment.
+  - Subject, one sentence of what changed, pass or fail.
+  - The diff stat.
+  - The red phase: the tests that failed before the implementation.
+- It stops, comments and waits on any escalation trigger.
+  - A test failure it cannot resolve within the plan.
+  - Scope beyond the plan.
+  - Docs contradicting the code.
+  - An ambiguous contract question.
+- It never:
+  - force-pushes or rewrites pushed history,
+  - commits to main,
+  - bypasses a hook,
+  - reads credentials or environment secrets,
+  - writes through a path that leaves the repository.
+
+### Review
+
+- The reviewer reads the PR comments and clones the pushed branch.
+- It reviews each commit on the ladder (see "The ladder").
+  - The commit message wording is part of the review.
+- It reproduces each red phase when it has a shell.
+  - The commit's tests run against its parent's code must fail.
+  - A commit whose tests pass there is flagged.
+- Findings become follow-up `Fix:` or `Ref:` commits on the branch.
+  - The reviewer briefs them; the developer makes them.
+- Visual review of markup changes happens after the last commit.
+  - The maintainer views the pages, from another device if needed.
+    - See "Viewing the dev server from another device" in usage/build.md.
+  - When the maintainer has no route to the dev server, the reviewer
+    builds the branch and sends screenshots of the changed pages.
+  - Its revisions land as follow-up commits too.
+
+### Approval
+
+- The reviewer reports that the branch is signed off or returned.
+  - It never says approved.
+- The maintainer marks the PR ready, approves and merges.
+
+### Stopping a run
+
+- The maintainer interrupts the developer session at any point.
+- Pushed commits stay and are fixed forward.
+- Only the maintainer may reset or force-push a feature branch.

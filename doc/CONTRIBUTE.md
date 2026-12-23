@@ -188,6 +188,10 @@ Run the suite with:
 
     just test
 
+The suite needs uv, for the Jinja2 side of the shared-partial test.
+A missing uv fails the suite; it is never skipped.
+The development requirements are listed in `usage/build.md`.
+
 ### Front-end work
 
 Templates, stylesheets, and client-side scripts get the same discipline
@@ -211,8 +215,8 @@ Pin what carries meaning and would break silently if it changed.
 - Links pointing at the intended URL.
 - The ordering of rendered items.
 
-The DOM-parsing tool for structural assertions is not chosen yet.
-It is decided when the first template lands.
+Structural assertions parse built pages with linkedom.
+See `test/page/home.test.js` for the pattern.
 
 Do not pin what is merely visual.
 Exact pixel values, color literals, spacing, and font choices change
@@ -227,6 +231,32 @@ review.
 The maintainer reviews it in a browser before it is committed.
 Review comments come back as revisions to that same commit.
 The manual acceptance run in `doc/QA.md` describes what is checked.
+
+### Shared partials
+
+A partial is shared when it lives in `src/_include/shared/`.
+A shared partial must render identically under Nunjucks and Jinja2.
+`design/architecture.md` says why they exist.
+
+- Write only the syntax both engines support.
+  - No dict iteration.
+    - Pass lists of plain objects with string fields.
+  - Test emptiness with `| length`.
+    - Nunjucks treats an empty list as true.
+  - No method calls, such as `.items()` or `.get()`.
+  - No `with` and no extensions.
+  - Filters only from the set both engines ship:
+    - `escape`, `safe`, `default`, `length`, `join`
+    - `lower`, `upper`, `trim`, `replace`
+  - Comments are `{# #}`, the header block included.
+- Each partial reads one input object, named after its block.
+  - It never reads site data directly.
+  - The layout that includes it builds the object.
+- `test/include/shared.test.js` enforces the subset.
+  - It renders each shared partial under both engines and compares.
+  - Each shared partial needs a case in the fixture.
+    - The fixture is `test/fixture/shared/context.json`.
+    - The test fails for a partial without a case.
 
 ## Commits and branches
 
@@ -489,15 +519,13 @@ Code conventions:
   - There is no separate formatter.
   - The linter's style rules play that role.
 - Verify a dependency is declared in `package.json` before using it.
-- The linter uses the neostandard preset, with semicolons enforced.
-  - Two of its style rules are overridden.
+- `eslint.config.js` holds the exact lint settings.
+  - The base is the neostandard preset, with semicolons enforced.
   - Trailing commas are required in multi-line literals and calls.
     - An addition then changes one line in a diff, not two.
   - Named functions take no space before their parentheses.
-    - Anonymous functions and async arrows take one.
   - `npx eslint --fix` applies most style rules automatically.
-- Exported functions carry JSDoc.
-  - It is a `/** */` block, not a plain `/* */` comment.
+- Exported functions carry a `/** */` JSDoc block.
   - It has `@param` for each parameter and `@returns`.
   - It has `@throws` when the function throws.
   - The linter enforces this on exported functions.

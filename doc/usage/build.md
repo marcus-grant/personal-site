@@ -15,6 +15,22 @@ Chosen as the default 11ty templating engine: well-documented, no
 coupling to JavaScript, easy to read.
 
 Templates live in `src/_include/` and `src/_layout/`.
+
+- `src/_layout/base.njk` is the layout every page renders through.
+  - The head partial, `src/_include/head.njk`, comes first.
+  - The body holds three parts, in order.
+    - The shared header.
+    - The page, in a `<main>`.
+    - The shared footer.
+- The shared header and footer live in `src/_include/shared/`.
+  - They also render under Jinja2.
+  - See [`../design/architecture.md`](../design/architecture.md).
+  - The rules for writing them are in `../CONTRIBUTE.md`.
+- Site data lives in `src/_data/site.json`.
+  - Title, canonical URL, language and author.
+  - The licenses and the source repository link the footer shows.
+- The home page is `src/index.njk`, an ordinary template.
+
 Microformats markup is hand-rolled in the templates rather than driven
 by a plugin.
 See [`../design/indieweb.md`](../design/indieweb.md) for the microformats
@@ -48,10 +64,19 @@ Minimal plugin set.
   - Static HTML, CSS, assets ready to deploy.
   - Includes the `build-info.json` file (below).
 
-### Node version
+### Requirements
 
-The required Node version is declared in `package.json` `engines`.
-Latest stable.
+Development needs these tools.
+
+- Node.
+  - The required version is declared in `package.json` `engines`.
+  - Latest stable.
+- `just`, the task runner.
+- `python3`, for the commit-msg hook.
+- `uv`, for the Jinja2 side of the shared-partial test.
+  - The test runs Jinja2 through `uv run`, pinned to 3.1.6.
+  - uv fetches Jinja2 on its first run and caches it.
+  - Without uv the test fails with an error naming uv.
 
 ## Justfile recipes
 
@@ -130,6 +155,21 @@ Typical loop:
 
 For renderer edits (templates, CSS, config), 11ty's normal watcher
 handles it.
+
+### Viewing the dev server from another device
+
+The dev server listens on port 8080 on every network interface.
+It has no authentication.
+If 8080 is taken, it moves to the next free port.
+
+- Never expose it through a public tunnel or a router port-forward.
+- From another machine, use an SSH local forward.
+  - On the client, run `ssh -L 8080:localhost:8080 <host>`.
+  - Then browse `http://localhost:8080` on the client.
+- A private network, such as WireGuard, also works.
+  - A device on it browses the machine's address directly.
+  - Firewall port 8080 so it accepts connections only on that interface.
+- `just serve` takes no port yet.
 
 ## Staging and deploy
 
