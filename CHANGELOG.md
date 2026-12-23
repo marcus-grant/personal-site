@@ -20,6 +20,12 @@ This project adheres to [Semantic Versioning][semver].
 - `jsconfig.json` for editor type checking of JSDoc types.
 - The neostandard lint preset, with two style overrides.
 - `src/content`, where the build mounts the content checkout.
+- A base layout, head partial and site data file.
+- A placeholder home page at `/`.
+- Shared navbar and footer partials that also render under Jinja2.
+  - A conformance test renders them in both engines.
+- linkedom for structural tests of built pages.
+- The per-PR review workflow in `doc/QA.md`.
 
 ### Changed
 
@@ -41,6 +47,9 @@ This project adheres to [Semantic Versioning][semver].
 - Assets are copied only, never rendered as pages.
 - `resolveContentPath` replaces `resolveContentDirs`.
 - Docs record the canonical apex host and DNS-verified Bluesky handle.
+- uv is required to run the test suite.
+- CONTRIBUTE's lint conventions point at `eslint.config.js`.
+- Per-PR review replaces per-commit review in `doc/QA.md`.
 
 ### Removed
 

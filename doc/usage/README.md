@@ -6,7 +6,8 @@ Covers the build pipeline.
 ## Topics
 
 - [`build.md`](./build.md)
-  - 11ty configuration, justfile recipes, build-info metadata.
+  - 11ty configuration, development requirements, justfile recipes.
+  - Build-info metadata, and viewing the dev server from another device.
 
 ## Quick reference
 

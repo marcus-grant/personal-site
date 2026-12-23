@@ -144,6 +144,80 @@ input.
   - An input-relative path silently matches nothing.
   - Content entries are therefore matched as `src/content/...` paths.
 
+## Shared partials
+
+The site header and footer are partials in `src/_include/shared/`.
+They are written to render under Galleria's template engine as well as
+this renderer's.
+
+- This renderer renders them with Nunjucks, through Eleventy.
+- Galleria renders its pages with Jinja2 3.1.6.
+
+The rules for writing them live in `doc/CONTRIBUTE.md`,
+under "Shared partials".
+
+### Why they exist
+
+Galleria and this site will share a header and footer.
+Until a convergence pass decides what is shared and how, the markup is
+duplicated between the two projects.
+These partials keep that decision open.
+Whatever the pass decides, the partials already render under both
+engines.
+
+Galleria's navbar markup stays duplicated for now.
+Galleria adds its own Galleries link to it.
+
+### Where rendering happens
+
+Shared output is rendered where its data lives.
+
+- Output that depends on no page is built once.
+- Output that depends on a page is rendered per page.
+  - The renderer that owns the page renders it.
+  - It renders from the shared template.
+
+A later marcustack stage, run before all renderers, takes on two jobs.
+
+- It builds the shared, page-independent assets.
+- It distributes the shared templates.
+
+Where that stage lands in marcustack's sequence is undecided.
+
+### Decisions
+
+- Each partial reads one input object, named after its block.
+  - `navbar` holds the title, the home URL and the breadcrumb trail.
+  - `footer` holds the copyright holder, licenses and source link.
+  - Neither reads site data directly.
+    - The base layout builds both objects from `src/_data/site.json`.
+    - Galleria can build them from its own configuration.
+- Class names match Galleria's existing navbar block.
+  - They are `navbar`, `navbar__inner` and `navbar__title`.
+- The header element is `<header>`, not `<nav>`.
+  - It will hold more than navigation.
+- The breadcrumb trail is a `<nav>` inside the header.
+  - It carries its own `aria-label`.
+  - It renders only when the trail is non-empty.
+  - Its crumbs form an ordered list.
+  - The last crumb's link is marked `aria-current="page"`.
+  - Nothing on this site passes a trail yet.
+
+### Escaping
+
+- Eleventy leaves Nunjucks' default, `autoescape: true`, in place.
+  - It passes Nunjucks only `{ dev: true }`.
+- Jinja2 escapes nothing by default.
+  - Rendering the partials needs `autoescape=True` in its environment.
+  - It also needs `keep_trailing_newline=True`.
+    - Otherwise Jinja2 drops a template's final newline.
+    - Nunjucks keeps it.
+- The two escapers differ in one entity.
+  - Jinja2 writes a double quote as `&#34;`, Nunjucks as `&quot;`.
+  - A browser reads both as the same character.
+  - The conformance test rewrites that one entity before comparing.
+    - Every other byte must match.
+
 ## Three-input build provenance
 
 Every deployed build of the site is a function of three inputs.

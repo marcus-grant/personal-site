@@ -1,0 +1,47 @@
+{
+  "case": [
+    {
+      "name": "navbar",
+      "partial": "navbar.html",
+      "context": {
+        "navbar": {
+          "title": "Tom & \"Jerry\" <Site>",
+          "href": "/?a=1&b=2",
+          "trail": [
+            { "href": "/a/?x=1&y=2", "label": "A & B" },
+            { "href": "/a/b/", "label": "\"C\" <d>" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "navbar-empty-trail",
+      "partial": "navbar.html",
+      "context": {
+        "navbar": {
+          "title": "Tom & \"Jerry\" <Site>",
+          "href": "/",
+          "trail": []
+        }
+      }
+    },
+    {
+      "name": "footer",
+      "partial": "footer.html",
+      "context": {
+        "footer": {
+          "holder": "Tom & \"Jerry\" <Holder>",
+          "license": [
+            {
+              "scope": "Content",
+              "name": "Licence \"A\" & <B>",
+              "href": "/license/a/?v=1&w=2"
+            },
+            { "scope": "Code", "name": "Licence C", "href": "/license/c/" }
+          ],
+          "source": { "label": "Source & <code>", "href": "/src/?a=1&b=2" }
+        }
+      }
+    }
+  ]
+}

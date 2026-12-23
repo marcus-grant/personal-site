@@ -1,0 +1,24 @@
+{#
+ # Base layout every page renders through.
+ # Author: Marcus Grant
+ # Created: 2026-12-13
+ # License: AGPL-3.0-or-later
+ # Revised: 2026-12-22
+ #}
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+{% include "head.njk" %}
+{% set navbar = { title: site.title, href: "/", trail: [] } %}
+{% set footer = {
+  holder: site.author,
+  license: site.license,
+  source: site.source
+} %}
+<body>
+{% include "shared/navbar.html" %}
+<main>
+{{ content | safe }}
+</main>
+{% include "shared/footer.html" %}
+</body>
+</html>

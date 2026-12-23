@@ -21,19 +21,37 @@ Features deferred past the MVP are listed in
 
 ## Planned PRs
 
-### ft/base-layout
+### chr/per-pr-review
 
-- Base layout with head, header, and footer partials.
-- A trimmed site data file with title, URL, language, and author.
-  - The URL is `https://marcusgrant.se`, the canonical apex.
-- A placeholder home page at `/`, the layout's first page.
-  - An ordinary template in `src/`.
-  - It gives visual review a page from the first commit.
-- linkedom is the DOM-parsing tool for structural tests.
-  - Record it in the front-end section of `CONTRIBUTE.md`.
-- Compact the lint conventions in `CONTRIBUTE.md`.
-  - Keep the preset's name and each override's reason.
-  - Point at `eslint.config.js` for the exact settings.
+- Meet every prerequisite in `QA.md`, "Per-PR review".
+  - Branch protection on main is set by the maintainer.
+- A `just setup` recipe that activates the tracked hooks.
+- A pre-commit hook that runs `just check` and refuses commits on main.
+- `.claude/settings.json` denying hook bypasses and `gh`.
+- CI on GitHub Actions for every PR.
+  - It runs `just check` and validates every commit message.
+  - It needs Node, python3 and uv, as `usage/build.md` lists.
+  - The suite passes on a clean runner before CI becomes required.
+- Tests of the enforcement itself, as `QA.md` lists.
+- A port parameter for `just serve`.
+- The next PR, ft/gallery-listing, runs under per-PR review.
+
+### ft/gallery-listing
+
+- A `/gallery/` page listing each gallery collection.
+  - Title, link and photo count, from a hand-maintained data file.
+  - marcustack's collection registry replaces the file later.
+    - The page itself does not change.
+- Galleries stay on their own host for now.
+  - Collection URLs are absolute, read from site data.
+  - No URL is written into a template.
+- A Galleries link in the navbar.
+  - It need not be the final shared navbar if that slows the launch.
+- It goes public together with the guest wedding collection.
+- Follow-ups in other repos, planned there:
+  - normpic, galleria and marcustack each run their own lane.
+    - Each prepares the guest wedding collection in its repo.
+  - galleria adds its own Galleries link.
 - Visual review applies.
 
 ### doc/post-contract
@@ -85,6 +103,19 @@ Features deferred past the MVP are listed in
   - The registry, pages, and validator stay deferred.
 - Assign layouts from computed data, not frontmatter.
   - See the findings in design/architecture.md.
+- Pass the navbar a breadcrumb trail on post pages.
+  - The parent crumb is the post type's listing page.
+  - Every crumb except the current page links to a page that exists.
+- Visual review applies.
+
+### ft/post-listing
+
+- A listing page at `/post/` for every post.
+- At the article and note split it grows into per-type listings.
+  - `/article/` and `/note/`, each listing only its type.
+- Each type's listing is the parent crumb in its posts' trails.
+- How post type and listing membership reach each page is open.
+  - Decide it when ft/article-render is planned, since it builds trails.
 - Visual review applies.
 
 ### ft/css-foundation
@@ -107,6 +138,8 @@ Features deferred past the MVP are listed in
 - Bring `design/css.md` in line with these rules.
 - Update the palette note in `design/brennan-day.md`.
   - It still calls the palette open.
+- Style the navbar and footer through the class names they carry.
+  - Those names match galleria's, so the CSS can converge later.
 - Visual review applies.
 
 ### ft/build-footer
@@ -118,6 +151,8 @@ Features deferred past the MVP are listed in
 - Visual review applies.
 - build-info.json records only the renderer's commit.
   - marcustack owns the content commit.
+- The footer is a shared partial; see `CONTRIBUTE.md`.
+  - Commit data enters through its input object, in the subset.
 
 ### ft/slash-pages
 
@@ -128,6 +163,8 @@ Features deferred past the MVP are listed in
   - This follows `design/brennan-day.md`.
 - The no-JS page states what works and what degrades.
   - It covers this site's own features.
+- Site links go in the navbar, through its input object.
+  - A nested `<nav>` inside the header, with its own label.
 - Visual review applies.
 
 ### ft/indieweb-head
