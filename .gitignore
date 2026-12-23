@@ -27,6 +27,9 @@ npm-debug.log*
 .env
 .env.local
 
+# Claude Code settings, local to each machine
+.claude/
+
 # Editor / OS junk
 *.swp
 *.swo
