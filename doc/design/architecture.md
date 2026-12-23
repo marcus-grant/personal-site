@@ -165,6 +165,25 @@ These partials keep that decision open.
 Whatever the pass decides, the partials already render under both
 engines.
 
+Galleria's navbar markup stays duplicated for now.
+Galleria adds its own Galleries link to it.
+
+### Where rendering happens
+
+Shared output is rendered where its data lives.
+
+- Output that depends on no page is built once.
+- Output that depends on a page is rendered per page.
+  - The renderer that owns the page renders it.
+  - It renders from the shared template.
+
+A later marcustack stage, run before all renderers, takes on two jobs.
+
+- It builds the shared, page-independent assets.
+- It distributes the shared templates.
+
+Where that stage lands in marcustack's sequence is undecided.
+
 ### Decisions
 
 - Each partial reads one input object, named after its block.

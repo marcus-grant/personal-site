@@ -48,17 +48,19 @@ When a task needs something from one, ask the maintainer to report it.
 Every change moves through the same path.
 That path is plan, review, implement, verify, submit.
 Three roles participate, whoever fills them.
+`doc/QA.md`, "Per-PR review", describes each role in full.
 
-- Author
+- Developer
   - Writes the plan.
   - Implements it.
-  - Reports a short summary after each commit.
+  - Commits and pushes, in a repository meeting QA.md's prerequisites.
+    - Elsewhere the maintainer commits.
 - Reviewer
   - Signs off the plan before any code is written.
-  - Runs quality assurance before the change is submitted.
+  - Runs quality assurance before the change is merged.
 - Maintainer
-  - Sets direction and approves.
-  - Is the only role that commits and merges.
+  - Sets direction and merges.
+  - Makes some commits by hand.
 
 Plan-first is the rule.
 No implementation begins before the plan is reviewed and signed off.
@@ -67,23 +69,12 @@ The effort spent making it precise is repaid at review time.
 
 ### Which workflow is in use
 
-Two arrangements are in regular use.
-The maintainer names one per commit.
+Every change is reviewed per PR.
+`doc/QA.md`, "Per-PR review", describes the workflow.
 
-- Review workflow
-  - A separate author implements one commit at a time.
-  - The reviewer sequences the commits and signs off plans.
-  - The reviewer also runs QA.
-  - `doc/QA.md` describes this arrangement.
-- Maintainer workflow
-  - The maintainer holds the author and maintainer roles.
-  - The reviewer supplies guidance and review.
-  - The maintainer writes every test and implementation.
-
-The plan-first rule applies in both.
+The plan-first rule applies throughout.
 So do the pre-commit gate, commit sizing and message format, the style
 rules, the documentation discipline, and the manual acceptance run.
-What differs is only who writes the code and how sign-off is reported.
 
 ## Planning
 
@@ -238,25 +229,41 @@ A partial is shared when it lives in `src/_include/shared/`.
 A shared partial must render identically under Nunjucks and Jinja2.
 `design/architecture.md` says why they exist.
 
-- Write only the syntax both engines support.
-  - No dict iteration.
-    - Pass lists of plain objects with string fields.
-  - Test emptiness with `| length`.
-    - Nunjucks treats an empty list as true.
-  - No method calls, such as `.items()` or `.get()`.
-  - No `with` and no extensions.
-  - Filters only from the set both engines ship:
-    - `escape`, `safe`, `default`, `length`, `join`
-    - `lower`, `upper`, `trim`, `replace`
-  - Comments are `{# #}`, the header block included.
-- Each partial reads one input object, named after its block.
-  - It never reads site data directly.
+The cross-engine conformance test is the contract.
+It is `test/include/shared.test.js`.
+What it exercises defines the allowed syntax, filters and names.
+
+- It renders each shared partial under both engines and compares.
+- Each shared partial needs a case in the fixture.
+  - The fixture is `test/fixture/shared/context.json`.
+  - The test fails for a partial without a case.
+- The escaped double quote is a known, allowed difference.
+  - `design/architecture.md` records it.
+  - The test rewrites it before comparing.
+
+This subset is guidance for staying inside the contract.
+The test decides.
+
+- No dict iteration.
+  - Pass lists of plain objects with string fields.
+- Test emptiness with `| length`.
+  - Nunjucks treats an empty list as true.
+- No method calls, such as `.items()` or `.get()`.
+- No `with` and no extensions.
+- Filters only from the set both engines ship:
+  - `escape`, `safe`, `default`, `length`, `join`
+  - `lower`, `upper`, `trim`, `replace`
+- Comments are `{# #}`, the header block included.
+
+Shared material is written so that moving it to its own repository
+later is a move, not a rewrite.
+
+- It lives in one bounded shared directory.
+  - It reaches into no project data, paths or globals.
+- Everything a partial shows arrives as explicit parameters.
+  - Each partial reads one input object, named after its block.
   - The layout that includes it builds the object.
-- `test/include/shared.test.js` enforces the subset.
-  - It renders each shared partial under both engines and compares.
-  - Each shared partial needs a case in the fixture.
-    - The fixture is `test/fixture/shared/context.json`.
-    - The test fails for a partial without a case.
+- CSS components read only semantic tokens.
 
 ## Commits and branches
 
@@ -360,7 +367,7 @@ That means a misread spec, a missing but required thing, a false claim,
 and a latent trap.
 It grades commits against the approved plan, not against the
 specification directly.
-It starts from the author's summary before any repository read.
+It starts from the plan and the pushed branch.
 
 Three things block submission.
 
@@ -374,19 +381,21 @@ Read it before reviewing.
 
 ## Coordinating work across roles
 
-In the review workflow the reviewer is often a coordinator.
-The coordinator is a conduit between an author and the review standard
-in these documents.
-The author writes plans and implements.
+The reviewer is often a coordinator.
+The coordinator is a conduit between the developer and the review
+standard in these documents.
+The developer writes plans, implements, commits and pushes.
 The reviewer grades against the plan and runs QA.
-The reviewer also relays sign-offs and surgical change requests.
-The maintainer commits and merges.
+The maintainer relays findings and merges.
+`doc/QA.md`, "Per-PR review", holds the workflow itself.
 
 ### Relay mechanics
 
-- The author reports plans and per-commit summaries.
-  - The reviewer checks them against the repository.
-  - The reviewer never grades against the prose alone.
+- The developer writes each commit message.
+  - It follows "Commit message format" above.
+- The developer's per-commit reports stay in its session.
+- The reviewer verifies each commit by rerunning it.
+  - It never grades against the prose alone.
 - Shell output moves by relay.
   - The maintainer runs commands and pastes results back.
   - Reviewer requests are targeted.
@@ -397,12 +406,6 @@ The maintainer commits and merges.
   - Never issue a `cd` command.
   - Shell directory state cannot be tracked across the relay.
 - Shell commands carry no inline comments.
-- When a commit is ready, the reviewer provides two separate blocks.
-  - One block holds the shell commands.
-  - The other holds the commit message.
-  - The message can then be pasted without being embedded in a command.
-- The reviewer writes commit messages.
-  - The author does not.
 - Every proposed code or text change is delivered in a fenced block.
   - Its destination is stated adjacent to the fence.
   - That is the file path in backticks.

@@ -21,47 +21,19 @@ specification directly.
 The plan is what was agreed.
 The specification is what the plan claimed to satisfy.
 Reopening that during review turns a check into a redesign.
-Review starts from the author's summary, before any repository read.
-
-## The author's summary
-
-After each commit the author reports five things.
-
-- The commit subject.
-- One sentence of what changed.
-- Pass or fail.
-- A `git diff --stat`.
-- Red-phase evidence.
-  - These are the failing summary lines of each test cycle.
-  - They are run before any implementation.
-
-A test that passes before its implementation exists proves nothing about
-that implementation.
-The author stops and reports it rather than carrying on.
-
-No diff, no plan restatement, and no other test output unless asked.
-
-The stat is required, because scope drift is invisible in prose.
-A one-line change that touched four hundred lines shows up only as a
-number.
-
-The author escalates to full detail unprompted on any of these.
-
-- A test failure.
-- Scope expanding beyond the plan.
-- Documentation found to contradict the code.
-- An ambiguous contract or field-mapping question.
+Review starts from the plan and the pushed branch.
+"Per-PR review" below describes how a change moves from plan to merge.
 
 ## The ladder
 
 The checks run cheapest first.
 Each rung runs only when its failure is possible for this change.
-That is read for free from the plan and the summary.
+That is read for free from the plan and the commit messages.
 A rung that cannot fail here is skipped, not performed for form.
 When the cheap rungs come back clean and no expensive rung applies, the
 hunt short-circuits and the change is signed off.
 
-- Summary against plan: does it describe doing what was approved?
+- Commit against plan: does its message describe what was approved?
   - Watch for overclaims.
     - Examples are "complete", "all", or a specific count.
   - Watch for scope beyond the plan.
@@ -72,7 +44,7 @@ hunt short-circuits and the change is signed off.
 - Signatures, by targeted diff or grep rather than reading whole files.
   - Is the substantive change the one that was specified?
 - Claims against ground truth.
-  - Run only when the summary makes a falsifiable claim.
+  - Run only when a commit message makes a falsifiable claim.
   - Examples are a count, an "all", or a "complete".
   - Verify the claim against the repository, not the prose.
 - Completeness.
@@ -124,7 +96,7 @@ Those are `node_modules/` and `_site/`.
 These greps confirm the tests assert the right thing for the cases they
 name.
 That is their ceiling.
-Extending confidence past the cases the author chose requires
+Extending confidence past the cases the developer chose requires
 independent ground truth.
 That means a real content checkout or a value computed by something
 other than the implementation under test.
@@ -139,32 +111,6 @@ For example, assert that every rendered article carries an `h-entry`
 root and a `u-url` link.
 A regression can then never pass silently.
 A recurring manual check is a missing test.
-
-## Per-commit sign-off on fragile changes
-
-Most changes are signed off as a unit.
-
-A dependency-ordered change has commits that are preconditions for one
-another.
-It is signed off per commit instead.
-The rhythm is:
-
-1. Plan the one commit.
-2. Sign off.
-3. Implement.
-4. Summarize.
-5. Sign off.
-6. Commit.
-7. Plan the next.
-
-Binding a template to a content-contract field has this shape.
-So does a layout cutover spanning data, template, and tests.
-The per-commit rhythm prevents an out-of-order change that breaks an
-intermediate tree.
-
-Where such an ordering exists, encode it in the `doc/TODO.md` section
-for that change.
-State the reason each step precedes the next.
 
 ## The manual acceptance run
 
@@ -201,13 +147,14 @@ Markup and stylesheet diffs are a poor instrument for judging whether a
 layout holds together.
 They also cannot show whether a page reads well on a narrow screen.
 
-State in the submission that this run happened and what was observed.
+Whoever runs it states that it happened and what was observed.
 "Looked right" is not an observation.
 Name what was checked.
+"Visual review" under "Per-PR review" lists the ways to reach the pages.
 
 ## The reviewer's own analysis is not exempt
 
-The same standard the reviewer applies to the author's claims applies
+The same standard the reviewer applies to the developer's claims applies
 to the reviewer's own reasoning.
 
 A hazard the reviewer infers is a claim, not a finding.
@@ -252,61 +199,100 @@ A plan that is not ready goes back with specific changes.
 A sign-off with conditions is not a sign-off.
 If a condition remains, the change is returned.
 
-Approval belongs to the maintainer alone.
+The reviewer reports that a branch is signed off or returned.
+It never says approved.
 A reviewer's sign-off is a recommendation to the maintainer.
-It never merges or commits anything.
+The reviewer never merges or commits anything.
+
+Merging is the approval, and it belongs to the maintainer alone.
+There is no separate developer account to approve from.
 
 ## Per-PR review
 
-A development session builds a whole PR with few interruptions.
+Every change is reviewed per PR.
+A developer session builds a whole PR with few interruptions.
 A reviewer session reviews it once the commits are pushed.
-Open: whether this replaces per-commit review or is chosen per PR.
 
 ### Roles
 
-- The maintainer decides scope, can stop a run, approves and merges.
+- The maintainer decides scope, can stop a run, and merges.
+  - The maintainer opens the PR.
+  - The maintainer relays findings from the reviewer to the developer.
+  - Some commits the maintainer makes by hand, such as secrets handling.
+    - They land inside the PR, like any other commit.
 - The developer is a Claude Code session on the maintainer's machine.
   - It plans, implements, commits and pushes the PR's commits.
 - The reviewer is a separate session.
-  - It shapes the PR, helps brief the developer, and reviews.
+  - It shapes the PR and reviews it.
   - It reads CONTRIBUTE.md and this document before anything else.
+- A maintainer role for outside contributors comes later.
 
 ### Repository prerequisites
 
-A repository uses this workflow only when all of these hold.
+A repository meets every one of these before its first per-PR run.
 
-- `just setup` activates the tracked hooks through `core.hooksPath`.
-- A commit-msg hook validates every message against CONTRIBUTE.md.
-- A pre-commit hook runs `just check`, so a red commit cannot be made.
-- `.claude/settings.json` denies hook bypasses to the developer.
-  - `git commit --no-verify` and `git commit -n`.
-  - Any per-command override of `core.hooksPath`.
-- CI on every PR runs `just check` and validates every commit message.
-  - Only this layer cannot be bypassed locally.
+- Branch protection on main, for everyone, the maintainer included.
+  - Pull requests are required, and CI must pass.
+  - Force-pushes and deletion are blocked.
+  - A bad merge is undone with `git revert`, never by rewriting main.
+- Tracked hooks, activated by `just setup` through `core.hooksPath`.
+  - commit-msg validates the message format.
+  - pre-commit runs `just check` and refuses commits on main.
+- A project `.claude/settings.json` that denies the developer two things.
+  - Hook bypasses.
+    - `git commit --no-verify` and `git commit -n`.
+    - Any per-command override of `core.hooksPath`.
+  - `gh` entirely, since an authenticated `gh` could merge.
+- CI on GitHub Actions.
+  - It runs `just check` and validates every commit message.
+  - It stands in for an on-premises Forgejo runner, for now.
+  - The suite passes on a clean runner before CI becomes required.
+- The enforcement itself is tested.
+  - The commit-msg hook rejects a malformed message.
+  - A deliberately red change cannot be committed.
+  - CI rejects a bad message that got past the local hooks.
 
-### Before the run
+### The plan
 
 - The reviewer shapes the PR as ordered commits with a spec for each.
 - The developer plans every commit in one plan.
-- The reviewer reviews the plan in one pass and returns or signs off.
-- The developer checks that the hooks are active before any commit.
-  - If they are not, it stops and reports.
+  - Where a commit is a precondition for another, it comes first.
+    - The plan states why.
+    - Binding a template to a content-contract field has this shape.
+    - So does a layout cutover spanning data, template, and tests.
+- The plan is approved before real work begins.
+  - It may be approved outright or with a small tweak.
+- Otherwise the developer asks what to change.
+  - It delivers the revision as only the changes to the original plan.
+  - It never sends the whole plan again.
 
 ### The run
 
+- Every session starts on a PR branch.
+  - The pre-commit hook refuses commits while main is checked out.
+- The developer checks that the hooks are active before any commit.
+  - If they are not, it stops and reports.
 - Each commit follows red, green, refactor.
 - The developer writes each message to CONTRIBUTE.md's format.
-- It commits on the feature branch and pushes, one commit at a time.
-- It opens the PR as a draft with its first push.
-- After each commit it posts that commit's report as a PR comment.
-  - Subject, one sentence of what changed, pass or fail.
-  - The diff stat.
+- It commits and pushes after every commit.
+  - The maintainer can follow each one and stop the run early.
+- This is a deliberate exception to CONTRIBUTE.md's commit rule.
+  - That rule makes the maintainer the only role that commits.
+  - The exception holds only in a repository meeting every prerequisite.
+- After each commit it reports in its session.
+  - The subject, one sentence of what changed, and pass or fail.
+  - The diff stat, because scope drift is invisible in prose.
   - The red phase: the tests that failed before the implementation.
-- It stops, comments and waits on any escalation trigger.
+- A test that passes before its implementation exists proves nothing.
+  - The developer stops and reports it rather than carrying on.
+- It stops, reports and waits on any escalation trigger.
   - A test failure it cannot resolve within the plan.
   - Scope beyond the plan.
   - Docs contradicting the code.
-  - An ambiguous contract question.
+  - An ambiguous contract or field-mapping question.
+- Its only channel to GitHub is `git push`.
+  - No `gh`, no PR comments, and no opening PRs.
+  - GitHub has no simple permission for comments without wider access.
 - It never:
   - force-pushes or rewrites pushed history,
   - commits to main,
@@ -316,26 +302,42 @@ A repository uses this workflow only when all of these hold.
 
 ### Review
 
-- The reviewer reads the PR comments and clones the pushed branch.
+- Review leaves no comments on GitHub.
+- The reviewer checks out the pushed branch in its sandbox.
+- It verifies each commit by rerunning it.
+  - The red phase is rerun too.
+  - The commit's tests on its parent's code must fail.
+  - A commit whose tests pass there is flagged.
 - It reviews each commit on the ladder (see "The ladder").
   - The commit message wording is part of the review.
-- It reproduces each red phase when it has a shell.
-  - The commit's tests run against its parent's code must fail.
-  - A commit whose tests pass there is flagged.
-- Findings become follow-up `Fix:` or `Ref:` commits on the branch.
-  - The reviewer briefs them; the developer makes them.
-- Visual review of markup changes happens after the last commit.
-  - The maintainer views the pages, from another device if needed.
-    - See "Viewing the dev server from another device" in usage/build.md.
-  - When the maintainer has no route to the dev server, the reviewer
-    builds the branch and sends screenshots of the changed pages.
-  - Its revisions land as follow-up commits too.
+- The maintainer discusses the findings with the reviewer.
+  - The maintainer relays them to the developer.
+  - They land as follow-up `Fix:` or `Ref:` commits on the branch.
+- The branch is then signed off or returned, as "Sign-off" describes.
 
-### Approval
+### Visual review
 
-- The reviewer reports that the branch is signed off or returned.
-  - It never says approved.
-- The maintainer marks the PR ready, approves and merges.
+Visual review of markup changes happens after the last commit.
+Its revisions land as follow-up commits too.
+
+- On the dev machine, the local dev server.
+- From a phone with no setup, the reviewer builds the pushed branch.
+  - It builds in its sandbox.
+  - It sends screenshots at phone and desktop widths.
+  - Or it publishes the static output as a private page.
+    - Only for content already meant to be public.
+- From a phone in the interim, an SSH local forward.
+  - Test it first.
+  - Some phone SSH clients drop the tunnel when backgrounded.
+- Later, a WireGuard network.
+  - Dev servers reachable only over that interface.
+    - Firewalled until the server can bind to it.
+    - See usage/build.md.
+- Never a public tunnel or a router port-forward.
+- Dev-server recipes take a port parameter, so several can run.
+- `usage/build.md` covers the dev server's network setup.
+- No server-rendered work is planned.
+  - Server checks run in a sandbox until the WireGuard network exists.
 
 ### Stopping a run
 

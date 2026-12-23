@@ -158,6 +158,8 @@ handles it.
 
 ### Viewing the dev server from another device
 
+`../QA.md`, "Visual review", lists when each route is used.
+
 The dev server listens on port 8080 on every network interface.
 It has no authentication.
 If 8080 is taken, it moves to the next free port.
@@ -166,10 +168,14 @@ If 8080 is taken, it moves to the next free port.
 - From another machine, use an SSH local forward.
   - On the client, run `ssh -L 8080:localhost:8080 <host>`.
   - Then browse `http://localhost:8080` on the client.
-- A private network, such as WireGuard, also works.
-  - A device on it browses the machine's address directly.
-  - Firewall port 8080 so it accepts connections only on that interface.
-- `just serve` takes no port yet.
+  - Test it first from a phone.
+  - Some phone SSH clients drop the tunnel when backgrounded.
+- A WireGuard network is the planned route for other devices.
+  - Dev servers are to listen only on that interface.
+  - The current dev server has no option to listen on one interface.
+  - Until it does, firewall the port to the WireGuard interface.
+- Dev-server recipes are to take a port parameter, so several can run.
+  - `just serve` takes no port yet.
 
 ## Staging and deploy
 
