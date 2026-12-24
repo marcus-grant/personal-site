@@ -26,6 +26,12 @@ This project adheres to [Semantic Versioning][semver].
   - A conformance test renders them in both engines.
 - linkedom for structural tests of built pages.
 - The per-PR review workflow in `doc/QA.md`.
+- A pre-commit hook that runs `just check` and refuses commits on main.
+- `just setup`, which activates the tracked hooks.
+- CI on GitHub Actions for every branch except main.
+- `script/check-message`, which checks each commit message a branch adds.
+- Tests of the hooks, `just setup` and the message check.
+- A port parameter for `just serve`.
 
 ### Changed
 
@@ -50,6 +56,10 @@ This project adheres to [Semantic Versioning][semver].
 - uv is required to run the test suite.
 - CONTRIBUTE's lint conventions point at `eslint.config.js`.
 - Per-PR review replaces per-commit review in `doc/QA.md`.
+- `.claude/` is ignored by git.
+- The test suite also requires git, just and python3.
+- `doc/QA.md` places Claude Code permission rules in the user account.
+- CONTRIBUTE points to `doc/QA.md` for when visual review happens.
 
 ### Removed
 
