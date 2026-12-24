@@ -26,6 +26,7 @@
     "globals": "^17.15.0",
     "linkedom": "^0.18.15",
     "neostandard": "^0.14.2",
-    "nunjucks": "^3.2.4"
+    "nunjucks": "^3.2.4",
+    "typescript": "~6.0.3"
   }
 }
