@@ -1,14 +1,26 @@
 {#
- # Site header: the title link and an optional breadcrumb trail.
+ # Site header: the title link, site links and an optional breadcrumb
+ # trail.
  # Shared with Jinja2: keep to the subset both engines render alike.
- # Reads only navbar: title, href, and trail, a list of { href, label }.
+ # Reads only navbar: title, href, and two lists of { href, label },
+ # link for the site links and trail for the breadcrumb trail.
  # Author: Marcus Grant
  # Created: 2026-12-22
  # License: AGPL-3.0-or-later
+ # Revised: 2026-12-24
  #}
 <header class="navbar">
 <div class="navbar__inner">
 <a class="navbar__title" href="{{ navbar.href }}">{{ navbar.title }}</a>
+{% if navbar.link | length %}
+<nav class="navbar__menu" aria-label="Site">
+<ul>
+{% for link in navbar.link %}
+<li class="navbar__link"><a href="{{ link.href }}">{{ link.label }}</a></li>
+{% endfor %}
+</ul>
+</nav>
+{% endif %}
 {% if navbar.trail | length %}
 <nav class="navbar__trail" aria-label="Breadcrumb">
 <ol>

@@ -144,9 +144,22 @@ input.
   - An input-relative path silently matches nothing.
   - Content entries are therefore matched as `src/content/...` paths.
 
+## Gallery index
+
+The build takes a second input beside the content checkout.
+It is a JSON file listing the galleries, named by `GALLERY_INDEX_PATH`.
+[`gallery-index.md`](./gallery-index.md) defines it.
+
+- marcustack writes the file, and the renderer only reads it.
+- `config/gallery-index.js` validates it before the content is mounted.
+- The page is `src/gallery.njk`, written to `/gallery/`.
+- Galleries stay on their own host.
+  - The page links to them and copies nothing from them.
+
 ## Shared partials
 
-The site header and footer are partials in `src/_include/shared/`.
+The site header, the footer and the gallery list are partials in
+`src/_include/shared/`.
 They are written to render under Galleria's template engine as well as
 this renderer's.
 
@@ -187,16 +200,25 @@ Where that stage lands in marcustack's sequence is undecided.
 ### Decisions
 
 - Each partial reads one input object, named after its block.
-  - `navbar` holds the title, the home URL and the breadcrumb trail.
+  - `navbar` holds the title, the home URL, and two lists of links.
+    - They are the site links and the breadcrumb trail.
   - `footer` holds the copyright holder, licenses and source link.
-  - Neither reads site data directly.
-    - The base layout builds both objects from `src/_data/site.json`.
+  - `gallery` holds the list of galleries.
+  - None reads site data directly.
+    - The base layout builds the `navbar` and `footer` objects.
+      - Titles, licenses and the source link are from `src/_data/site.json`.
+      - The site links are written in the layout.
+    - The gallery page builds the `gallery` object from the gallery index.
     - Galleria can build them from its own configuration.
 - Class names match Galleria's existing navbar block.
   - They are `navbar`, `navbar__inner` and `navbar__title`.
 - The header element is `<header>`, not `<nav>`.
   - It will hold more than navigation.
-- The breadcrumb trail is a `<nav>` inside the header.
+- The site links are a `<nav>` inside the header.
+  - It carries its own `aria-label`, different from the breadcrumb's.
+  - It renders only when there are links.
+  - They link to this site's own pages, so they need no outside data.
+- The breadcrumb trail is another `<nav>` inside the header.
   - It carries its own `aria-label`.
   - It renders only when the trail is non-empty.
   - Its crumbs form an ordered list.
@@ -229,6 +251,9 @@ Every deployed build of the site is a function of three inputs.
 Until the theme repo exists, the theme version slot is recorded as
 `inline` to indicate the in-repo CSS was used instead of a fetched theme.
 
+The gallery index is a further input.
+It has no git ref, and `build-info.json` does not record it.
+
 ### Build metadata
 
 Each build writes a `build-info.json` file into the build output.
@@ -256,6 +281,7 @@ the content commit.
 ecosystem's orchestrator.
 
 - It stages content into `CONTENT_PATH`.
+- It writes the gallery index and sets `GALLERY_INDEX_PATH`.
 - It runs this renderer's build.
 - It deploys to BunnyCDN.
 - It pins the three refs (content, renderer, theme).

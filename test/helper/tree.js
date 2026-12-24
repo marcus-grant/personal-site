@@ -4,6 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-14
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-24
  */
 
 import fs from 'node:fs';
@@ -16,6 +17,12 @@ import { MOUNT_DIR } from '../../config/content-mount.js';
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const fixtureContent = path.join(repo, 'test/fixture/content');
 const repoGitignore = path.join(repo, '.gitignore');
+
+/** Absolute path of the filled gallery index fixture. */
+export const GALLERY_INDEX = path.join(repo, 'test/fixture/gallery/index.json');
+
+/** Absolute path of the empty gallery index fixture. */
+export const GALLERY_EMPTY = path.join(repo, 'test/fixture/gallery/empty.json');
 
 /**
  * @typedef {object} Tree

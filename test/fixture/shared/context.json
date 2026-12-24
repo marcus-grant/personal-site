@@ -7,6 +7,10 @@
         "navbar": {
           "title": "Tom & \"Jerry\" <Site>",
           "href": "/?a=1&b=2",
+          "link": [
+            { "href": "/one/?x=1&y=2", "label": "One & \"two\"" },
+            { "href": "/three/", "label": "<Three>" }
+          ],
           "trail": [
             { "href": "/a/?x=1&y=2", "label": "A & B" },
             { "href": "/a/b/", "label": "\"C\" <d>" }
@@ -21,7 +25,26 @@
         "navbar": {
           "title": "Tom & \"Jerry\" <Site>",
           "href": "/",
+          "link": [
+            { "href": "/one/?x=1&y=2", "label": "One & \"two\"" },
+            { "href": "/three/", "label": "<Three>" }
+          ],
           "trail": []
+        }
+      }
+    },
+    {
+      "name": "navbar-empty-link",
+      "partial": "navbar.html",
+      "context": {
+        "navbar": {
+          "title": "Tom & \"Jerry\" <Site>",
+          "href": "/",
+          "link": [],
+          "trail": [
+            { "href": "/a/", "label": "A" },
+            { "href": "/a/b/", "label": "B" }
+          ]
         }
       }
     },
@@ -42,6 +65,36 @@
           "source": { "label": "Source & <code>", "href": "/src/?a=1&b=2" }
         }
       }
+    },
+    {
+      "name": "gallery",
+      "partial": "gallery.html",
+      "context": {
+        "gallery": {
+          "entry": [
+            {
+              "title": "Tom & \"Jerry\" <Trip>",
+              "url": "https://gallery.example/gallery/trip/?a=1&b=2",
+              "photo_count": 12
+            },
+            {
+              "title": "One photo",
+              "url": "https://gallery.example/gallery/one/",
+              "photo_count": 1
+            },
+            {
+              "title": "An empty gallery",
+              "url": "https://gallery.example/gallery/none/",
+              "photo_count": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "gallery-empty",
+      "partial": "gallery.html",
+      "context": { "gallery": { "entry": [] } }
     }
   ]
 }

@@ -12,9 +12,11 @@ This document gives an overview of that process and does not restate it.
 
 personal-site is one component of a wider ecosystem.
 It is a renderer.
-It reads markdown content from `CONTENT_PATH` and builds static HTML into
-`_site/`.
-Staging content and deploying the output belong to a separate project.
+It reads markdown content from `CONTENT_PATH` and a list of galleries from
+`GALLERY_INDEX_PATH`.
+It builds static HTML into `_site/`.
+Staging content, writing that list and deploying the output belong to a
+separate project.
 See "Boundaries" below.
 
 ## Security
@@ -30,8 +32,8 @@ That is slow, disruptive, and entirely avoidable.
 A leak into a transcript or a log is still a leak.
 
 No contribution requires reading the environment.
-The single exception is `CONTENT_PATH`.
-It applies only when the maintainer names it for a specific task.
+The only exceptions are `CONTENT_PATH` and `GALLERY_INDEX_PATH`.
+Each applies only when the maintainer names it for a specific task.
 An example is pointing a build at a content checkout.
 
 - Never enumerate the environment.
@@ -105,6 +107,7 @@ A well-formed plan has this shape.
   - The sources are the files in `doc/design/`.
   - They are:
     - `content-contract.md`
+    - `gallery-index.md`
     - `architecture.md`
     - `indieweb.md`
     - `css.md`
@@ -242,7 +245,7 @@ This subset is guidance for staying inside the contract.
 The test decides.
 
 - No dict iteration.
-  - Pass lists of plain objects with string fields.
+  - Pass lists of plain objects with string or integer fields.
 - Test emptiness with `| length`.
   - Nunjucks treats an empty list as true.
 - No method calls, such as `.items()` or `.get()`.
@@ -346,17 +349,19 @@ An ordinal loses meaning when the sequence shifts.
 
 ## Boundaries
 
-The renderer only consumes `CONTENT_PATH`.
-It mounts that checkout internally, as `src/content`.
+The renderer only consumes `CONTENT_PATH` and `GALLERY_INDEX_PATH`.
+It mounts the content checkout internally, as `src/content`.
 `src/content` points outside the repository, so nothing is ever written
 through it.
 See `design/architecture.md` for the mechanism.
-Staging content and deploying belong to marcustack.
+The gallery index is only read; see `design/gallery-index.md`.
+Staging content, writing the gallery index and deploying belong to marcustack.
 Its repository is <https://github.com/marcus-grant/marcustack>.
 
 - The renderer does not fetch or clone content.
+- The renderer does not write the gallery index.
 - The renderer does not deploy.
-- Work that needs either is raised with the maintainer.
+- Work that needs any of these is raised with the maintainer.
   - It is not built here.
 
 ## Quality assurance

@@ -1,0 +1,20 @@
+{#
+ # Gallery list: each gallery's title link and photo count.
+ # Shared with Jinja2: keep to the subset both engines render alike.
+ # Reads only gallery: entry, a list of { title, url, photo_count },
+ # where photo_count is an integer.
+ # Author: Marcus Grant
+ # Created: 2026-12-24
+ # License: AGPL-3.0-or-later
+ #}
+<div class="gallery">
+{% if gallery.entry | length %}
+<ul class="gallery__list">
+{% for entry in gallery.entry %}
+<li class="gallery__entry"><a class="gallery__link" href="{{ entry.url }}">{{ entry.title }}</a> <span class="gallery__count">{{ entry.photo_count }} {% if entry.photo_count == 1 %}photo{% else %}photos{% endif %}</span></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="gallery__empty">No galleries yet.</p>
+{% endif %}
+</div>

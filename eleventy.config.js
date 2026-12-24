@@ -4,7 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-06-09
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-13
+ * Revised: 2026-12-24
  */
 
 import path from 'node:path';
@@ -18,6 +18,7 @@ import {
   contentPermalink,
   mountContent,
 } from './config/content-mount.js';
+import { readGalleryIndex } from './config/gallery-index.js';
 import rssPlugin from '@11ty/eleventy-plugin-rss';
 import syntaxHighlightPlugin from '@11ty/eleventy-plugin-syntaxhighlight';
 import Image from '@11ty/eleventy-img';
@@ -66,12 +67,17 @@ const INPUT = 'src';
  * @param {object} options Locations the build reads from.
  * @param {string | undefined} options.contentPath Path to the content
  * checkout.
+ * @param {string | undefined} options.galleryIndexPath Path to the
+ * gallery index.
  * @returns {EleventyReturn} The Eleventy return configuration.
  * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
- * a directory, or when the mount cannot be made.
+ * a directory, naming GALLERY_INDEX_PATH when it does not lead to a
+ * valid index, or when the mount cannot be made.
  */
 export function configure(eleventyConfig, options) {
   const content = resolveContentPath(options.contentPath);
+  // Read before mounting, so a bad index leaves the mount alone.
+  const galleryIndex = readGalleryIndex(options.galleryIndexPath);
   const mount = path.resolve(INPUT, MOUNT_DIR);
   mountContent(content, mount);
 
@@ -101,6 +107,8 @@ export function configure(eleventyConfig, options) {
   // permalink outrank it, and it returns undefined outside the mount.
   eleventyConfig.addGlobalData('permalink', () => contentPermalink);
 
+  eleventyConfig.addGlobalData('galleryIndex', galleryIndex);
+
   // Plugins
   eleventyConfig.addPlugin(rssPlugin);
   eleventyConfig.addPlugin(syntaxHighlightPlugin);
@@ -120,14 +128,16 @@ export function configure(eleventyConfig, options) {
 
 /**
  * Eleventy entry point.
- * Configures the build from CONTENT_PATH.
+ * Configures the build from CONTENT_PATH and GALLERY_INDEX_PATH.
  * @param {object} eleventyConfig The Eleventy configuration object.
  * @returns {EleventyReturn} The Eleventy return configuration.
  * @throws {Error} Naming CONTENT_PATH when it is unset, missing, or not
- * a directory, or when the mount cannot be made.
+ * a directory, naming GALLERY_INDEX_PATH when it does not lead to a
+ * valid index, or when the mount cannot be made.
  */
 export default function (eleventyConfig) {
   return configure(eleventyConfig, {
     contentPath: process.env.CONTENT_PATH,
+    galleryIndexPath: process.env.GALLERY_INDEX_PATH,
   });
 }

@@ -4,6 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-22
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-24
  */
 
 import { describe, it, before } from 'node:test';
@@ -24,7 +25,7 @@ import { renderJinja } from '../helper/jinja.js';
  */
 
 /**
- * @typedef {object} Crumb
+ * @typedef {object} Link
  * @property {string} href Link target.
  * @property {string} label Link text.
  */
@@ -33,7 +34,14 @@ import { renderJinja } from '../helper/jinja.js';
  * @typedef {object} Navbar
  * @property {string} title Site title.
  * @property {string} href Home URL.
- * @property {Crumb[]} trail Breadcrumb trail.
+ * @property {Link[]} link Site links.
+ * @property {Link[]} trail Breadcrumb trail.
+ */
+
+/**
+ * @typedef {object} Gallery
+ * @property {{ title: string, url: string, photo_count: number }[]} entry
+ * The galleries, in display order.
  */
 
 /** @typedef {ReturnType<typeof parseHTML>['document']} ParsedDocument */
@@ -176,5 +184,73 @@ describe('navbar partial', () => {
     assert.ok(empty.querySelector('a.navbar__title'));
     assert.equal(empty.querySelector('.navbar__trail'), null);
     assert.equal(empty.querySelector('ol'), null);
+  });
+});
+
+describe('navbar site links', () => {
+  const c = fixtureCase('navbar');
+  const { navbar } = /** @type {{ navbar: Navbar }} */ (c.context);
+
+  it('renders the links, escaped once, in their own nav, in order', () => {
+    const links = [...parse(renderNunjucks(c)).querySelectorAll(
+      'header.navbar nav.navbar__menu > ul > li.navbar__link > a',
+    )];
+    assert.deepEqual(
+      links.map((a) => [a.getAttribute('href'), a.textContent]),
+      navbar.link.map((l) => [l.href, l.label]),
+    );
+  });
+
+  it('labels the site nav differently from the breadcrumb nav', () => {
+    const document = parse(renderNunjucks(c));
+    const menu = document.querySelector('nav.navbar__menu')
+      ?.getAttribute('aria-label');
+    const trail = document.querySelector('nav.navbar__trail')
+      ?.getAttribute('aria-label');
+    assert.ok(menu);
+    assert.ok(trail);
+    assert.notEqual(menu, trail);
+  });
+
+  it('renders the site nav with links, whatever the trail, and none without', () => {
+    const linked = parse(renderNunjucks(fixtureCase('navbar-empty-trail')));
+    assert.equal(linked.querySelectorAll('nav').length, 1);
+    assert.ok(linked.querySelector('nav.navbar__menu'));
+
+    const empty = parse(renderNunjucks(fixtureCase('navbar-empty-link')));
+    assert.equal(empty.querySelectorAll('nav').length, 1);
+    assert.ok(empty.querySelector('nav.navbar__trail'));
+    assert.equal(empty.querySelector('ul'), null);
+  });
+});
+
+describe('gallery partial', () => {
+  it('links each title, escaped once, to its URL, in order', () => {
+    const c = fixtureCase('gallery');
+    const { gallery } = /** @type {{ gallery: Gallery }} */ (c.context);
+    const links = [...parse(renderNunjucks(c)).querySelectorAll(
+      '.gallery > ul.gallery__list > li.gallery__entry > a.gallery__link',
+    )];
+    assert.deepEqual(
+      links.map((a) => [a.getAttribute('href'), a.textContent]),
+      gallery.entry.map((e) => [e.url, e.title]),
+    );
+  });
+
+  it('writes "1 photo" for one and "N photos" otherwise', () => {
+    const document = parse(renderNunjucks(fixtureCase('gallery')));
+    const counts = [...document.querySelectorAll(
+      'li.gallery__entry > .gallery__count',
+    )].map((el) => el.textContent);
+    assert.deepEqual(counts, ['12 photos', '1 photo', '0 photos']);
+  });
+
+  it('renders a message and no list when there are no entries', () => {
+    const empty = parse(renderNunjucks(fixtureCase('gallery-empty')));
+    assert.equal(
+      empty.querySelector('.gallery > .gallery__empty')?.textContent,
+      'No galleries yet.',
+    );
+    assert.equal(empty.querySelector('ul, ol'), null);
   });
 });

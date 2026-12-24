@@ -32,6 +32,9 @@ This project adheres to [Semantic Versioning][semver].
 - `script/check-message`, which checks each commit message a branch adds.
 - Tests of the hooks, `just setup` and the message check.
 - A port parameter for `just serve`.
+- A gallery page at `/gallery/`, listing the galleries in the gallery index.
+- `doc/design/gallery-index.md`, the contract for that index.
+- Site links in the navbar, starting with Galleries.
 
 ### Changed
 
@@ -60,6 +63,9 @@ This project adheres to [Semantic Versioning][semver].
 - The test suite also requires git, just and python3.
 - `doc/QA.md` places Claude Code permission rules in the user account.
 - CONTRIBUTE points to `doc/QA.md` for when visual review happens.
+- Builds require `GALLERY_INDEX_PATH`, naming a valid gallery index.
+- Shared partials may take integer fields.
+- The run in `doc/QA.md` starts with `npm ci`.
 
 ### Removed
 

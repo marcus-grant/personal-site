@@ -1,10 +1,11 @@
 # personal-site
 
 The `11ty`-based renderer for [marcusgrant.se](https://marcusgrant.se).
-Reads markdown content from `CONTENT_PATH`,
+Reads markdown content from `CONTENT_PATH`
+and a list of galleries from `GALLERY_INDEX_PATH`,
 builds static HTML into `_site/`.
-[marcustack](https://github.com/marcus-grant/marcustack) stages the content
-and deploys the output.
+[marcustack](https://github.com/marcus-grant/marcustack) stages the content,
+writes the gallery list and deploys the output.
 This repo is the renderer only.
 Content lives in
 [`personal-site-content`][content]
@@ -23,6 +24,8 @@ cd personal-site
 just setup
 # Point the renderer at the content repo
 export CONTENT_PATH=../personal-site-content
+# Point it at a gallery index; this one is an example
+export GALLERY_INDEX_PATH=test/fixture/gallery/index.json
 # Install dependencies, build the site
 npm install
 just build
@@ -38,7 +41,8 @@ Project docs live in [`doc/`](./doc/).
 Start at [`doc/README.md`](./doc/README.md) for the index.
 
 - [`doc/design/`](./doc/design/)
-  - architecture, content contract, IndieWeb implementation, CSS posture.
+  - architecture, content contract, gallery index.
+  - IndieWeb implementation, CSS posture.
   - What this renderer is making.
 - [`doc/usage/`](./doc/usage/)
   - 11ty config, build recipes.

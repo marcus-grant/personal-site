@@ -19,5 +19,6 @@ Run the dev server:
 
     just serve
 
-Content comes from `CONTENT_PATH`.
-Staging and deploying it are marcustack's jobs.
+Both need `CONTENT_PATH` and `GALLERY_INDEX_PATH`.
+[`build.md`](./build.md), "Input and output", says what each holds.
+Supplying both and deploying the output are marcustack's jobs.

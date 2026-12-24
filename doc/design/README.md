@@ -14,6 +14,9 @@ Each topic has its own file in this directory for the full detail.
   - Frontmatter schema, singular field names, ISO 8601 minutes UTC.
   - URL structure for articles, notes, tags.
   - Post types (article and note) and their on-disk layout.
+- [`gallery-index.md`](./gallery-index.md)
+  - The list of galleries marcustack writes and this renderer reads.
+  - Its variable, shape and failure rules.
 - [`indieweb.md`](./indieweb.md)
   - Microformats markup on posts and homepage h-card.
   - Webmention endpoint via webmention.io.
@@ -31,7 +34,8 @@ Each topic has its own file in this directory for the full detail.
 
 Read in the order listed above.
 Architecture sets the structural context.
-Content contract defines what the renderer consumes.
+Content contract defines the content the renderer consumes.
+Gallery index defines the gallery list it consumes.
 IndieWeb covers the federation and identity layer.
 CSS posture wraps up the visual layer and its extraction trajectory.
 The brennan.day note records what is taken from a reference site.

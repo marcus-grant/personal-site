@@ -126,7 +126,8 @@ This applies once reading `CONTENT_PATH` is wired up.
 For changes that touch the end-to-end path, the maintainer runs the
 build on a real content checkout before the final sign-off.
 The command is `just build`, with `CONTENT_PATH` pointing at the
-checkout.
+checkout and `GALLERY_INDEX_PATH` at a gallery index.
+Without a real index, use `test/fixture/gallery/index.json`.
 Then inspect `_site/` for what small inputs cannot show.
 
 - No broken links.
@@ -277,6 +278,7 @@ A repository meets every one of these before its first per-PR run.
 - Every session starts on a PR branch.
   - The pre-commit hook refuses commits while main is checked out.
 - Each session starts with these steps, and stops if any of them fails.
+  - Run `npm ci`, for checkouts without installed dependencies.
   - Run `just setup`.
   - Confirm that `git config --local core.hooksPath` prints `script/hook`.
   - Run `just check`.
