@@ -8,7 +8,6 @@
 
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -40,6 +39,25 @@ function commands(recipe) {
   const result = run(project, ['just', '--dry-run', recipe]);
   assert.equal(result.status, 0, result.stderr);
   return result.stderr.trim().split('\n');
+}
+
+/**
+ * Lists the JavaScript files under a directory, recursively.
+ * Skips installed packages, build output and hidden directories.
+ * Links are not followed, so the linked content checkout is skipped.
+ * @param {string} dir Directory to search.
+ * @returns {string[]} Paths relative to the project.
+ */
+function scriptFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const skip = /^(?:node_modules|_site|\..*)$/.test(entry.name);
+      return skip ? [] : scriptFiles(full);
+    }
+    const script = entry.isFile() && /\.(?:js|mjs|cjs|jsx)$/.test(entry.name);
+    return script ? [path.relative(project, full)] : [];
+  });
 }
 
 describe('just check', () => {
@@ -109,14 +127,7 @@ describe('type check coverage', () => {
 
 describe('type check exemptions', () => {
   it('has only the listed files turn checking off, below their header', () => {
-    // Not through run(), which hides the user's git config: git may need
-    // its safe.directory entry to read this repository.
-    const listed = execFileSync(
-      'git',
-      ['ls-files', '-z', '*.js', '*.mjs', '*.cjs', '*.jsx'],
-      { cwd: project, encoding: 'utf8' },
-    );
-    const files = listed.split('\0').filter(Boolean);
+    const files = scriptFiles(project);
 
     // The group keeps this pattern from matching its own source.
     const found = files.filter((file) => {
