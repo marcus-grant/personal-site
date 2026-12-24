@@ -16,15 +16,22 @@ import { MOUNT_DIR } from '../../config/content-mount.js';
 import { buildSite } from '../helper/site.js';
 import { GALLERY_INDEX } from '../helper/tree.js';
 
+/** @typedef {import('../helper/site.js').BuiltSite} BuiltSite */
+
 const repoSrc = path.resolve('src');
 const site = JSON.parse(
   fs.readFileSync(path.join(repoSrc, '_data/site.json'), 'utf8'),
 );
 
+/** @type {BuiltSite['tree']} */
 let tree;
+/** @type {BuiltSite['out']} */
 let out;
+/** @type {BuiltSite['results']} */
 let results;
+/** @type {string} */
 let html;
+/** @type {ReturnType<typeof parseHTML>['document']} */
 let document;
 
 before(async () => {

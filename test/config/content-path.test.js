@@ -18,9 +18,13 @@ import {
   resolveContentPath,
 } from '../../config/content-path.js';
 
+/** @type {string} */
 let root;
+/** @type {string} */
 let cwd;
+/** @type {string} */
 let content;
+/** @type {string} */
 let file;
 
 before(() => {
@@ -86,6 +90,7 @@ describe('resolveContentPath resolution', () => {
 });
 
 describe('contentIgnores', () => {
+  /** @type {string} */
   let tree;
 
   before(() => {

@@ -6,6 +6,8 @@
  * License: AGPL-3.0-or-later
  */
 
+// @ts-nocheck
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Eleventy from '@11ty/eleventy';
@@ -20,7 +22,8 @@ const repoSrc = fileURLToPath(new URL('../../src', import.meta.url));
  * @property {import('./tree.js').Tree} tree The tree the build ran in.
  * The caller deletes its root.
  * @property {string} out Output directory, inside the tree's root.
- * @property {object[]} results What Eleventy's write() returned.
+ * @property {{ url?: string | false }[][]} results What Eleventy's
+ * write() returned: the copied files' totals, then the pages.
  */
 
 /**
