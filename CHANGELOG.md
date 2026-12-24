@@ -17,7 +17,10 @@ This project adheres to [Semantic Versioning][semver].
 - A content-type allowlist; other files in the content repo are not published.
 - ESLint in the pre-commit gate.
   - JSDoc is required on exported functions.
-- `jsconfig.json` for editor type checking of JSDoc types.
+- Strict type checking of JSDoc types in the pre-commit gate.
+  - It covers every JavaScript file except three that call Eleventy.
+  - `just typecheck` runs it alone.
+- typescript as a dev dependency.
 - The neostandard lint preset, with two style overrides.
 - `src/content`, where the build mounts the content checkout.
 - A base layout, head partial and site data file.
@@ -43,12 +46,11 @@ This project adheres to [Semantic Versioning][semver].
 - The test gate runs `node --test 'test/**/*.test.js'`.
 - Content markdown is no longer run through a template engine.
 - build-info.json no longer carries content_ref.
-- The gate runs ESLint before the tests.
+- The gate runs ESLint, then the type check, then the tests.
 - Node 22.13.0 or later is required.
 - `resolveContentDirs` requires its options argument.
 - CONTRIBUTE's code conventions cover JSDoc and the linter.
-- Editor type checking is strict, over a list of files that only grows.
-- CONTRIBUTE records the lint preset and the strict list rules.
+- CONTRIBUTE records the lint preset and the type check rules.
 - `src/` is the Eleventy input root; content is mounted inside it.
   - Builds no longer fail on a content path named like the renderer's.
 - Content keeps its output paths through a permalink rule.
