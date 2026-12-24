@@ -109,6 +109,10 @@ serve port="8080":
 lint:
     npx eslint .
 
+# Check the types of every JavaScript file.
+typecheck:
+    npx tsc -p jsconfig.json --noEmit
+
 # Run the test suite.
 test:
     node --test 'test/**/*.test.js'
@@ -117,9 +121,10 @@ test:
 clean:
     rm -rf _site/ .cache/
 
-# Run all verification: lint, then tests.
+# Run all verification: lint, then types, then tests.
 check:
     just lint
+    just typecheck
     just test
 ```
 

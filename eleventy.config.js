@@ -7,6 +7,8 @@
  * Revised: 2026-12-24
  */
 
+// @ts-nocheck
+
 import path from 'node:path';
 import {
   CONTENT_DIRS,

@@ -172,17 +172,14 @@ Features deferred past the MVP are listed in
 - A plain-text version of each article, linked as an alternate.
 - Design open: what text, at what URL, linked how.
 
-### tst/strict-tests
+### chr/eleventy-types
 
-- Bring the test files onto the strict type-checking list.
-- Judge each file on its own.
-  - A file joins only if making it strict is worth the effort.
-  - See the ratchet rules in `CONTRIBUTE.md`.
-- Tests that import `eleventy.config.js` cannot join yet.
-  - That includes `test/config/build.test.js`.
-  - They wait for Eleventy to publish types.
-- `test/config/content-path.test.js` is the candidate.
-- Each file that joins does so in its own commit.
+- Remove the type check exemptions, in full or in part.
+  - `CONTRIBUTE.md`, "Style and formatting", says why they exist.
+- It waits for a stable Eleventy release that ships types.
+  - Upgrading to that release comes first.
+- The list of exempt files is in `test/script/typecheck.test.js`.
+  - Each file leaves the list with its comment removed.
 
 ### chr/curated-lint
 

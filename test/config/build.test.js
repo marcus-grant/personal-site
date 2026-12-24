@@ -6,6 +6,8 @@
  * Revised: 2026-12-24
  */
 
+// @ts-nocheck
+
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

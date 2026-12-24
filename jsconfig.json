@@ -8,21 +8,5 @@
     "strict": true,
     "maxNodeModuleJsDepth": 0
   },
-  "include": [
-    "config/content-mount.js",
-    "config/content-path.js",
-    "config/gallery-index.js",
-    "test/config/content-mount.test.js",
-    "test/config/gallery-index.test.js",
-    "test/helper/jinja.js",
-    "test/helper/jinja.test.js",
-    "test/helper/repo.js",
-    "test/helper/tree.js",
-    "test/include/shared.test.js",
-    "test/script/check-message.test.js",
-    "test/script/commit-msg.test.js",
-    "test/script/pre-commit.test.js",
-    "test/script/serve.test.js",
-    "test/script/setup.test.js"
-  ]
+  "exclude": ["node_modules", "_site", "src/content"]
 }

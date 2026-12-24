@@ -17,6 +17,7 @@ import { GALLERY_EMPTY, GALLERY_INDEX } from '../helper/tree.js';
 
 /** @typedef {ReturnType<typeof parseHTML>['document']} ParsedDocument */
 
+/** @type {import('../../config/gallery-index.js').GalleryEntry[]} */
 const gallery = JSON.parse(fs.readFileSync(GALLERY_INDEX, 'utf8'));
 
 /**
@@ -35,6 +36,7 @@ async function buildPage(galleryIndexPath) {
 }
 
 describe('gallery page', () => {
+  /** @type {Awaited<ReturnType<typeof buildPage>>} */
   let page;
 
   before(async () => {
@@ -74,6 +76,7 @@ describe('gallery page', () => {
 });
 
 describe('gallery page with an empty index', () => {
+  /** @type {Awaited<ReturnType<typeof buildPage>>} */
   let page;
 
   before(async () => {

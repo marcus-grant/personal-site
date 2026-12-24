@@ -272,7 +272,8 @@ later is a move, not a rewrite.
 Before every commit, all applicable checks must pass, in this order.
 
 1. `npx eslint .`
-2. `node --test 'test/**/*.test.js'`
+2. `npx tsc -p jsconfig.json --noEmit`
+3. `node --test 'test/**/*.test.js'`
 
 This list is the definition of the gate.
 The `just check` recipe wraps it.
@@ -551,19 +552,22 @@ Code conventions:
   - A value computed only for the next statement sits directly against it.
   - No blank line separates the two.
   - No linter rule expresses this, so it is checked in review.
-- `jsconfig.json` turns on strict type checking in editors.
-  - It covers only the files in its `include` list.
-  - It is an editor aid only.
-  - Type checking is not part of the pre-commit gate.
-- The strict list only grows.
-  - A new module starts on the list.
-  - An existing file joins in its own commit, which fixes its errors.
-  - A file joins once making it strict is worth the effort.
-  - `eleventy.config.js` stays off the list.
-    - Eleventy's configuration API has no types the checker can read.
-  - A test that imports `eleventy.config.js` stays off the list.
-    - Type checking also checks every file a listed file imports.
-    - Listing the test would check `eleventy.config.js` too.
+- Strict type checking covers every JavaScript file, new ones included.
+  - `jsconfig.json` holds the settings, which editors read too.
+  - Types are written as JSDoc.
+  - It is part of the pre-commit quality gate.
+- The only exceptions are three files that call Eleventy directly.
+  - Eleventy 3 ships no type declarations.
+  - Each turns checking off with a comment below its header block.
+    - Leaving them out in `jsconfig.json` would not work.
+    - Checked tests import them, and the check follows imports.
+  - `test/script/typecheck.test.js` holds the list and enforces it.
+    - It also refuses comments that silence single errors elsewhere.
+  - Adding an exemption is the maintainer's decision.
+  - The exemptions are revisited when a stable Eleventy ships types.
+- New code avoids calling Eleventy directly, so that it stays checked.
+  - Logic goes in modules under `config/`.
+  - Page tests build through `test/helper/site.js`.
 
 ## File headers
 
