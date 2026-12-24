@@ -42,6 +42,36 @@
           "source": { "label": "Source & <code>", "href": "/src/?a=1&b=2" }
         }
       }
+    },
+    {
+      "name": "gallery",
+      "partial": "gallery.html",
+      "context": {
+        "gallery": {
+          "entry": [
+            {
+              "title": "Tom & \"Jerry\" <Trip>",
+              "url": "https://gallery.example/gallery/trip/?a=1&b=2",
+              "photo_count": 12
+            },
+            {
+              "title": "One photo",
+              "url": "https://gallery.example/gallery/one/",
+              "photo_count": 1
+            },
+            {
+              "title": "An empty gallery",
+              "url": "https://gallery.example/gallery/none/",
+              "photo_count": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "gallery-empty",
+      "partial": "gallery.html",
+      "context": { "gallery": { "entry": [] } }
     }
   ]
 }

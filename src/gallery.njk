@@ -1,0 +1,12 @@
+---
+layout: base.njk
+---
+{#
+ # Gallery page: lists the galleries in the index the build was given.
+ # Author: Marcus Grant
+ # Created: 2026-12-24
+ # License: AGPL-3.0-or-later
+ #}
+{% set gallery = { entry: galleryIndex } %}
+<h1>Galleries</h1>
+{% include "shared/gallery.html" %}

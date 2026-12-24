@@ -10,18 +10,16 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import Eleventy from '@11ty/eleventy';
 import { parseHTML } from 'linkedom';
 
-import { configure } from '../../eleventy.config.js';
 import { MOUNT_DIR } from '../../config/content-mount.js';
-import { GALLERY_INDEX, makeTree } from '../helper/tree.js';
+import { buildSite } from '../helper/site.js';
+import { GALLERY_INDEX } from '../helper/tree.js';
 
 const repoSrc = path.resolve('src');
 const site = JSON.parse(
   fs.readFileSync(path.join(repoSrc, '_data/site.json'), 'utf8'),
 );
-const repoCwd = process.cwd();
 
 let tree;
 let out;
@@ -29,32 +27,14 @@ let results;
 let html;
 let document;
 
-// configure() mounts the content at src/content under the working
-// directory, so the build runs in a temp copy of src/, never the repo.
 before(async () => {
-  tree = makeTree(repoSrc);
-  out = path.join(tree.root, 'out');
-  process.chdir(tree.site);
-
-  const elev = new Eleventy(undefined, out, {
-    quietMode: true,
-    configPath: false,
-    config(eleventyConfig) {
-      configure(eleventyConfig, {
-        contentPath: tree.content,
-        galleryIndexPath: GALLERY_INDEX,
-      });
-      eleventyConfig.setOutputDirectory(out);
-    },
-  });
-  results = await elev.write();
+  ({ tree, out, results } = await buildSite(GALLERY_INDEX));
 
   html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   ({ document } = parseHTML(html));
 });
 
 after(() => {
-  process.chdir(repoCwd);
   if (tree) {
     fs.rmSync(tree.root, { recursive: true, force: true });
   }
