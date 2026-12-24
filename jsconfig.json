@@ -11,7 +11,9 @@
   "include": [
     "config/content-mount.js",
     "config/content-path.js",
+    "config/gallery-index.js",
     "test/config/content-mount.test.js",
+    "test/config/gallery-index.test.js",
     "test/helper/jinja.js",
     "test/helper/jinja.test.js",
     "test/helper/repo.js",

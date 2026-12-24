@@ -3,7 +3,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-09
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-14
+ * Revised: 2026-12-24
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -14,11 +14,25 @@ import Eleventy from '@11ty/eleventy';
 
 import { configure } from '../../eleventy.config.js';
 import { MOUNT_DIR } from '../../config/content-mount.js';
-import { makeTree } from '../helper/tree.js';
+import { GALLERY_INDEX, makeTree } from '../helper/tree.js';
 
 const fixtureRenderer = path.resolve('test/fixture/renderer');
 const configPath = path.resolve('eleventy.config.js');
 const repoCwd = process.cwd();
+const gallery = JSON.parse(fs.readFileSync(GALLERY_INDEX, 'utf8'));
+
+/**
+ * Sets an environment variable, or deletes it when value is undefined.
+ * @param {string} name Name of the variable.
+ * @param {string | undefined} value The value to set.
+ */
+function setVariable(name, value) {
+  if (value === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = value;
+  }
+}
 
 /**
  * Lists every file under a directory, recursively.
@@ -34,13 +48,16 @@ function listFiles(dir) {
 
 describe('content beside a renderer named like it', () => {
   let tree;
-  let priorPath;
+  let priorContent;
+  let priorGallery;
   let results;
 
   before(async () => {
     tree = makeTree(fixtureRenderer);
-    priorPath = process.env.CONTENT_PATH;
-    process.env.CONTENT_PATH = tree.content;
+    priorContent = process.env.CONTENT_PATH;
+    priorGallery = process.env.GALLERY_INDEX_PATH;
+    setVariable('CONTENT_PATH', tree.content);
+    setVariable('GALLERY_INDEX_PATH', GALLERY_INDEX);
     process.chdir(tree.site);
 
     const elev = new Eleventy(undefined, undefined, {
@@ -48,6 +65,10 @@ describe('content beside a renderer named like it', () => {
       configPath,
       config(eleventyConfig) {
         eleventyConfig.addTemplate('virtual.njk', 'VIRTUAL-OK');
+        eleventyConfig.addTemplate(
+          'probe-gallery.njk',
+          '{{ galleryIndex | dump | safe }}',
+        );
       },
     });
     results = await elev.toJSON();
@@ -55,11 +76,8 @@ describe('content beside a renderer named like it', () => {
 
   after(() => {
     process.chdir(repoCwd);
-    if (priorPath === undefined) {
-      delete process.env.CONTENT_PATH;
-    } else {
-      process.env.CONTENT_PATH = priorPath;
-    }
+    setVariable('CONTENT_PATH', priorContent);
+    setVariable('GALLERY_INDEX_PATH', priorGallery);
     fs.rmSync(tree.root, { recursive: true, force: true });
   });
 
@@ -77,6 +95,11 @@ describe('content beside a renderer named like it', () => {
 
     const urls = results.map((r) => r.url);
     assert.ok(urls.includes('/article/2026/fixture-post/'), String(urls));
+  });
+
+  it('reads GALLERY_INDEX_PATH into global data, via the real config file', () => {
+    const probe = results.find((r) => r.url === '/probe-gallery/');
+    assert.deepEqual(JSON.parse(probe.content || 'null'), gallery);
   });
 
   // Eleventy's JS API ignores the object returned from a config
@@ -111,7 +134,10 @@ describe('build through configure()', () => {
       quietMode: true,
       configPath: false,
       config(eleventyConfig) {
-        configure(eleventyConfig, { contentPath: tree.content });
+        configure(eleventyConfig, {
+          contentPath: tree.content,
+          galleryIndexPath: GALLERY_INDEX,
+        });
         eleventyConfig.setOutputDirectory(out);
 
         eleventyConfig.addTemplate('probe-data.njk', '{{ site.title }}');
@@ -201,11 +227,51 @@ describe('build through configure()', () => {
       it(`fails naming CONTENT_PATH when ${name}, leaving the mount`, () => {
         const linked = fs.readlinkSync(mount);
         assert.throws(
-          () => configure({}, { contentPath: contentPath() }),
+          () => configure({}, {
+            contentPath: contentPath(),
+            galleryIndexPath: GALLERY_INDEX,
+          }),
           (e) => e instanceof Error && e.message.includes('CONTENT_PATH'),
         );
         assert.equal(fs.readlinkSync(mount), linked);
       });
     }
   });
+});
+
+// Each case needs a tree without a mount, so that a mount made before
+// the index is checked would show.
+describe('GALLERY_INDEX_PATH errors', () => {
+  let tree;
+
+  before(() => {
+    tree = makeTree(fixtureRenderer);
+    process.chdir(tree.site);
+  });
+
+  after(() => {
+    process.chdir(repoCwd);
+    fs.rmSync(tree.root, { recursive: true, force: true });
+  });
+
+  const cases = {
+    unset: () => undefined,
+    missing: () => path.join(tree.root, 'missing.json'),
+    'not JSON': () => path.join(tree.content, 'README.md'),
+  };
+
+  for (const [name, galleryIndexPath] of Object.entries(cases)) {
+    it(`fails naming GALLERY_INDEX_PATH when ${name}, mounting nothing`, () => {
+      const mount = path.join(tree.site, 'src', MOUNT_DIR);
+      fs.rmSync(mount, { force: true });
+      assert.throws(
+        () => configure({}, {
+          contentPath: tree.content,
+          galleryIndexPath: galleryIndexPath(),
+        }),
+        (e) => e instanceof Error && e.message.includes('GALLERY_INDEX_PATH'),
+      );
+      assert.equal(fs.lstatSync(mount, { throwIfNoEntry: false }), undefined);
+    });
+  }
 });

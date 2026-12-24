@@ -1,0 +1,18 @@
+[
+  {
+    "title": "Mountains & lakes",
+    "url": "https://gallery.example/gallery/mountain/?view=grid&page=1",
+    "photo_count": 12
+  },
+  {
+    "title": "Zoo visit",
+    "url": "https://gallery.example/gallery/zoo/",
+    "photo_count": 1,
+    "unknown_key": "ignored"
+  },
+  {
+    "title": "Autumn",
+    "url": "http://other.example/gallery/autumn/",
+    "photo_count": 0
+  }
+]

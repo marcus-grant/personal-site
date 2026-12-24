@@ -3,7 +3,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-13
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-22
+ * Revised: 2026-12-24
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -15,7 +15,7 @@ import { parseHTML } from 'linkedom';
 
 import { configure } from '../../eleventy.config.js';
 import { MOUNT_DIR } from '../../config/content-mount.js';
-import { makeTree } from '../helper/tree.js';
+import { GALLERY_INDEX, makeTree } from '../helper/tree.js';
 
 const repoSrc = path.resolve('src');
 const site = JSON.parse(
@@ -40,7 +40,10 @@ before(async () => {
     quietMode: true,
     configPath: false,
     config(eleventyConfig) {
-      configure(eleventyConfig, { contentPath: tree.content });
+      configure(eleventyConfig, {
+        contentPath: tree.content,
+        galleryIndexPath: GALLERY_INDEX,
+      });
       eleventyConfig.setOutputDirectory(out);
     },
   });
