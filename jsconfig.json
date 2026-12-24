@@ -20,6 +20,7 @@
     "test/script/check-message.test.js",
     "test/script/commit-msg.test.js",
     "test/script/pre-commit.test.js",
+    "test/script/serve.test.js",
     "test/script/setup.test.js"
   ]
 }
