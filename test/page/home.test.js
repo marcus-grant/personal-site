@@ -102,6 +102,15 @@ describe('header', () => {
     assert.equal(title?.textContent, site.title);
   });
 
+  it('links to the gallery page, which the build writes', () => {
+    const links = [...document.querySelectorAll('nav.navbar__menu a')];
+    assert.deepEqual(
+      links.map((a) => [a.textContent, a.getAttribute('href')]),
+      [['Galleries', '/gallery/']],
+    );
+    assert.ok(fs.existsSync(path.join(out, 'gallery/index.html')));
+  });
+
   it('renders no trail nav when the trail is empty', () => {
     assert.ok(document.querySelector('body > header.navbar'));
     assert.equal(document.querySelector('.navbar__trail'), null);

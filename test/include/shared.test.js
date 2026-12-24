@@ -25,7 +25,7 @@ import { renderJinja } from '../helper/jinja.js';
  */
 
 /**
- * @typedef {object} Crumb
+ * @typedef {object} Link
  * @property {string} href Link target.
  * @property {string} label Link text.
  */
@@ -34,7 +34,8 @@ import { renderJinja } from '../helper/jinja.js';
  * @typedef {object} Navbar
  * @property {string} title Site title.
  * @property {string} href Home URL.
- * @property {Crumb[]} trail Breadcrumb trail.
+ * @property {Link[]} link Site links.
+ * @property {Link[]} trail Breadcrumb trail.
  */
 
 /**
@@ -183,6 +184,44 @@ describe('navbar partial', () => {
     assert.ok(empty.querySelector('a.navbar__title'));
     assert.equal(empty.querySelector('.navbar__trail'), null);
     assert.equal(empty.querySelector('ol'), null);
+  });
+});
+
+describe('navbar site links', () => {
+  const c = fixtureCase('navbar');
+  const { navbar } = /** @type {{ navbar: Navbar }} */ (c.context);
+
+  it('renders the links, escaped once, in their own nav, in order', () => {
+    const links = [...parse(renderNunjucks(c)).querySelectorAll(
+      'header.navbar nav.navbar__menu > ul > li.navbar__link > a',
+    )];
+    assert.deepEqual(
+      links.map((a) => [a.getAttribute('href'), a.textContent]),
+      navbar.link.map((l) => [l.href, l.label]),
+    );
+  });
+
+  it('labels the site nav differently from the breadcrumb nav', () => {
+    const document = parse(renderNunjucks(c));
+    const menu = document.querySelector('nav.navbar__menu');
+    const trail = document.querySelector('nav.navbar__trail');
+    assert.ok(menu?.getAttribute('aria-label'));
+    assert.ok(trail?.getAttribute('aria-label'));
+    assert.notEqual(
+      menu.getAttribute('aria-label'),
+      trail.getAttribute('aria-label'),
+    );
+  });
+
+  it('renders the site nav with links, whatever the trail, and none without', () => {
+    const linked = parse(renderNunjucks(fixtureCase('navbar-empty-trail')));
+    assert.equal(linked.querySelectorAll('nav').length, 1);
+    assert.ok(linked.querySelector('nav.navbar__menu'));
+
+    const empty = parse(renderNunjucks(fixtureCase('navbar-empty-link')));
+    assert.equal(empty.querySelectorAll('nav').length, 1);
+    assert.ok(empty.querySelector('nav.navbar__trail'));
+    assert.equal(empty.querySelector('ul'), null);
   });
 });
 

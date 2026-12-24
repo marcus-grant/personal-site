@@ -65,6 +65,12 @@ describe('gallery page', () => {
       ['12 photos', '1 photo', '0 photos'],
     );
   });
+
+  it('carries the site links in its header', () => {
+    const link = page.document?.querySelector('nav.navbar__menu a');
+    assert.equal(link?.textContent, 'Galleries');
+    assert.equal(link?.getAttribute('href'), '/gallery/');
+  });
 });
 
 describe('gallery page with an empty index', () => {
