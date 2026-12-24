@@ -19,28 +19,13 @@ The CHANGELOG is the record.
 Features deferred past the MVP are listed in
 [`design/brennan-day.md`](./design/brennan-day.md).
 
+## Launch
+
+- The site goes public together with the guest wedding collection.
+- marcustack supplies the gallery index the build needs.
+  - See [`design/README.md`](./design/README.md), "Topics".
+
 ## Planned PRs
-
-### ft/gallery-listing
-
-- Before it starts, the maintainer sets branch protection on main.
-  - The CI job `check` is a required check.
-  - `QA.md`, "Repository prerequisites", lists the rest.
-- A `/gallery/` page listing each gallery collection.
-  - Title, link and photo count, from a hand-maintained data file.
-  - marcustack's collection registry replaces the file later.
-    - The page itself does not change.
-- Galleries stay on their own host for now.
-  - Collection URLs are absolute, read from site data.
-  - No URL is written into a template.
-- A Galleries link in the navbar.
-  - It need not be the final shared navbar if that slows the launch.
-- It goes public together with the guest wedding collection.
-- Follow-ups in other repos, planned there:
-  - normpic, galleria and marcustack each run their own lane.
-    - Each prepares the guest wedding collection in its repo.
-  - galleria adds its own Galleries link.
-- Visual review applies.
 
 ### doc/post-contract
 
@@ -151,8 +136,9 @@ Features deferred past the MVP are listed in
   - This follows `design/brennan-day.md`.
 - The no-JS page states what works and what degrades.
   - It covers this site's own features.
-- Site links go in the navbar, through its input object.
-  - A nested `<nav>` inside the header, with its own label.
+- Links to these pages join the navbar's site links.
+  - The list exists: `link` in the navbar's input object.
+  - The base layout builds it, and holds the Galleries link.
 - Visual review applies.
 
 ### ft/indieweb-head
