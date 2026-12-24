@@ -17,7 +17,8 @@ Each subdirectory has its own README acting as the entry point for that area.
 ## Topics
 
 - [`design/`](./design/README.md)
-  - Architecture, content contract, IndieWeb implementation, CSS posture.
+  - Architecture, content contract, gallery index.
+  - IndieWeb implementation, CSS posture.
   - What this renderer is making.
 - [`usage/`](./usage/README.md)
   - 11ty config, build recipes.

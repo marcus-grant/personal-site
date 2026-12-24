@@ -1,7 +1,8 @@
 # Build
 
-The build pipeline takes content from `personal-site-content` and the
-templates from this repo, and renders to static HTML into `_site/`.
+The build pipeline takes content from `personal-site-content`, a gallery
+index, and the templates from this repo, and renders to static HTML into
+`_site/`.
 Deploying the output is marcustack's job.
 
 ## 11ty configuration
@@ -22,7 +23,7 @@ Templates live in `src/_include/` and `src/_layout/`.
     - The shared header.
     - The page, in a `<main>`.
     - The shared footer.
-- The shared header and footer live in `src/_include/shared/`.
+- The shared header, footer and gallery list live in `src/_include/shared/`.
   - They also render under Jinja2.
   - See [`../design/architecture.md`](../design/architecture.md).
   - The rules for writing them are in `../CONTRIBUTE.md`.
@@ -30,6 +31,7 @@ Templates live in `src/_include/` and `src/_layout/`.
   - Title, canonical URL, language and author.
   - The licenses and the source repository link the footer shows.
 - The home page is `src/index.njk`, an ordinary template.
+- The gallery page is `src/gallery.njk`, written to `/gallery/`.
 
 Microformats markup is hand-rolled in the templates rather than driven
 by a plugin.
@@ -59,6 +61,9 @@ Minimal plugin set.
   - Each build links it in at `src/content`.
   - The link is gitignored, and a build leaves it in place.
   - Only the content directories the contract defines are built.
+- Gallery index: the file at `GALLERY_INDEX_PATH`, which is required.
+  - See [`../design/gallery-index.md`](../design/gallery-index.md).
+  - For local use, set it to `test/fixture/gallery/index.json`.
 - See [`../design/architecture.md`](../design/architecture.md).
 - Output: `_site/`.
   - Static HTML, CSS, assets ready to deploy.
@@ -158,7 +163,16 @@ Typical loop:
 2. The dev server picks up changes via 11ty's file watcher and rebuilds.
 3. The browser reloads automatically.
 
-`CONTENT_PATH=../personal-site-content just serve` starts the server.
+This starts the server with the example gallery index:
+
+```bash
+export CONTENT_PATH=../personal-site-content
+export GALLERY_INDEX_PATH=test/fixture/gallery/index.json
+just serve
+```
+
+The gallery index is read once, when the server starts.
+Restart the server after editing it.
 
 For renderer edits (templates, CSS, config), 11ty's normal watcher
 handles it.
@@ -189,6 +203,7 @@ If the port is taken, it moves to the next free one.
 marcustack handles staging and deploy.
 
 - It stages content into `CONTENT_PATH` at a pinned ref.
+- It writes the gallery index and sets `GALLERY_INDEX_PATH`.
 - It runs the build.
 - It deploys `_site/` to BunnyCDN.
 
