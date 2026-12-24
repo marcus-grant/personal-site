@@ -3,13 +3,17 @@
 
 default: build
 
+# Activate the tracked git hooks in this clone.
+setup:
+    git config --local core.hooksPath script/hook
+
 # Build the static site.
 build:
     npx @11ty/eleventy
 
-# Run the dev server with live reload.
-serve:
-    npx @11ty/eleventy --serve
+# Run the dev server with live reload, on port 8080 by default.
+serve port="8080":
+    npx @11ty/eleventy --serve --port={{port}}
 
 # Lint the repository.
 lint:

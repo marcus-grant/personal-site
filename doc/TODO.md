@@ -21,23 +21,11 @@ Features deferred past the MVP are listed in
 
 ## Planned PRs
 
-### chr/per-pr-review
-
-- Meet every prerequisite in `QA.md`, "Per-PR review".
-  - Branch protection on main is set by the maintainer.
-- A `just setup` recipe that activates the tracked hooks.
-- A pre-commit hook that runs `just check` and refuses commits on main.
-- `.claude/settings.json` denying hook bypasses and `gh`.
-- CI on GitHub Actions for every PR.
-  - It runs `just check` and validates every commit message.
-  - It needs Node, python3 and uv, as `usage/build.md` lists.
-  - The suite passes on a clean runner before CI becomes required.
-- Tests of the enforcement itself, as `QA.md` lists.
-- A port parameter for `just serve`.
-- The next PR, ft/gallery-listing, runs under per-PR review.
-
 ### ft/gallery-listing
 
+- Before it starts, the maintainer sets branch protection on main.
+  - The CI job `check` is a required check.
+  - `QA.md`, "Repository prerequisites", lists the rest.
 - A `/gallery/` page listing each gallery collection.
   - Title, link and photo count, from a hand-maintained data file.
   - marcustack's collection registry replaces the file later.

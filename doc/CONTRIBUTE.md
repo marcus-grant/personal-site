@@ -179,9 +179,8 @@ Run the suite with:
 
     just test
 
-The suite needs uv, for the Jinja2 side of the shared-partial test.
-A missing uv fails the suite; it is never skipped.
-The development requirements are listed in `usage/build.md`.
+The suite needs the tools listed in `usage/build.md`, "Requirements".
+A missing tool fails the suite; its tests are never skipped.
 
 ### Front-end work
 
@@ -217,10 +216,8 @@ catching a defect.
 The suite says the structure is right.
 A human eye says it looks right.
 
-Every commit that changes styling, layout, or markup gets a visual
-review.
-The maintainer reviews it in a browser before it is committed.
-Review comments come back as revisions to that same commit.
+Every change to styling, layout, or markup gets a visual review.
+`doc/QA.md`, "Visual review", says when and how.
 The manual acceptance run in `doc/QA.md` describes what is checked.
 
 ### Shared partials
@@ -283,14 +280,21 @@ Run a focused file with `node --test test/<file>.test.js` during
 development.
 Always run the full suite before committing.
 
-### Commit hook
+### Commit hooks
 
-The commit message format is enforced by a hook.
-The hook is tracked at `script/hook/commit-msg`.
-It needs `python3`.
-On a fresh clone, activate it with:
+Two tracked hooks in `script/hook/` guard every commit.
+Activate them in a fresh clone with:
 
-    git config core.hooksPath script/hook
+    just setup
+
+- `pre-commit` refuses commits on main.
+  - On any other branch it runs `just check`, and refuses if that fails.
+  - It checks the working tree, not only what is staged.
+- `commit-msg` enforces the message format below.
+
+`script/check-message <base>` runs `commit-msg` on every commit that
+HEAD adds to the base, except merges.
+CI runs it against `origin/main`.
 
 ### Commit sizing
 
