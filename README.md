@@ -18,8 +18,10 @@ renderer can evolve independently.
 # Clone both repos as siblings
 git clone git@github.com:marcus-grant/personal-site.git
 git clone git@github.com:marcus-grant/personal-site-content.git
-# Point the renderer at the content repo
 cd personal-site
+# Activate the git hooks
+just setup
+# Point the renderer at the content repo
 export CONTENT_PATH=../personal-site-content
 # Install dependencies, build the site
 npm install

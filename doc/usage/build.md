@@ -71,8 +71,11 @@ Development needs these tools.
 - Node.
   - The required version is declared in `package.json` `engines`.
   - Latest stable.
+- git, for the hooks and their tests.
 - `just`, the task runner.
-- `python3`, for the commit-msg hook.
+  - The pre-commit hook and the tests run it too.
+- `python3`, for the commit-msg hook and `script/check-message`.
+  - Their tests need it too.
 - `uv`, for the Jinja2 side of the shared-partial test.
   - The test runs Jinja2 through `uv run`, pinned to 3.1.6.
   - uv fetches Jinja2 on its first run and caches it.
@@ -85,13 +88,17 @@ The justfile is the single entry point for everything.
 ```just
 default: build
 
+# Activate the tracked git hooks in this clone.
+setup:
+    git config --local core.hooksPath script/hook
+
 # Build the static site.
 build:
     npx @11ty/eleventy
 
-# Run the dev server with live reload.
-serve:
-    npx @11ty/eleventy --serve
+# Run the dev server with live reload, on port 8080 by default.
+serve port="8080":
+    npx @11ty/eleventy --serve --port={{port}}
 
 # Lint the repository.
 lint:
@@ -160,9 +167,11 @@ handles it.
 
 `../QA.md`, "Visual review", lists when each route is used.
 
-The dev server listens on port 8080 on every network interface.
+The dev server listens on every network interface.
 It has no authentication.
-If 8080 is taken, it moves to the next free port.
+It uses port 8080 unless given another, as in `just serve 9000`.
+Several can then run at once, each on a known port.
+If the port is taken, it moves to the next free one.
 
 - Never expose it through a public tunnel or a router port-forward.
 - From another machine, use an SSH local forward.
@@ -174,8 +183,6 @@ If 8080 is taken, it moves to the next free port.
   - Dev servers are to listen only on that interface.
   - The current dev server has no option to listen on one interface.
   - Until it does, firewall the port to the WireGuard interface.
-- Dev-server recipes are to take a port parameter, so several can run.
-  - `just serve` takes no port yet.
 
 ## Staging and deploy
 

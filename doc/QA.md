@@ -238,13 +238,19 @@ A repository meets every one of these before its first per-PR run.
 - Tracked hooks, activated by `just setup` through `core.hooksPath`.
   - commit-msg validates the message format.
   - pre-commit runs `just check` and refuses commits on main.
-- A project `.claude/settings.json` that denies the developer two things.
-  - Hook bypasses.
-    - `git commit --no-verify` and `git commit -n`.
-    - Any per-command override of `core.hooksPath`.
-  - `gh` entirely, since an authenticated `gh` could merge.
-- CI on GitHub Actions.
-  - It runs `just check` and validates every commit message.
+- Claude Code permission rules in the developer's user account.
+  - They belong to the account on the machine, not to the repository.
+    - `.claude/` is ignored, and never committed.
+  - They deny `git commit` with `--no-verify` or `-n`, and `gh`.
+  - They stop careless slips.
+    - They are not a security boundary, since a session can edit them.
+- `gh` stays logged out for that user.
+  - A logged-in `gh` could merge a PR as the maintainer.
+- CI on GitHub Actions, on every push to any branch except main.
+  - It does not wait for a PR.
+    - A bad message found late can only be repaired by rewriting history.
+  - It runs `just check`.
+  - It checks the message of every commit the branch adds, except merges.
   - It stands in for an on-premises Forgejo runner, for now.
   - The suite passes on a clean runner before CI becomes required.
 - The enforcement itself is tested.
@@ -270,15 +276,16 @@ A repository meets every one of these before its first per-PR run.
 
 - Every session starts on a PR branch.
   - The pre-commit hook refuses commits while main is checked out.
-- The developer checks that the hooks are active before any commit.
-  - If they are not, it stops and reports.
+- Each session starts with these steps, and stops if any of them fails.
+  - Run `just setup`.
+  - Confirm that `git config --local core.hooksPath` prints `script/hook`.
+  - Run `just check`.
 - Each commit follows red, green, refactor.
 - The developer writes each message to CONTRIBUTE.md's format.
 - It commits and pushes after every commit.
   - The maintainer can follow each one and stop the run early.
-- This is a deliberate exception to CONTRIBUTE.md's commit rule.
-  - That rule makes the maintainer the only role that commits.
-  - The exception holds only in a repository meeting every prerequisite.
+- It reads the CI result after each push, and stops if it is red.
+  - It uses the public GitHub API, without a login.
 - After each commit it reports in its session.
   - The subject, one sentence of what changed, and pass or fail.
   - The diff stat, because scope drift is invisible in prose.
@@ -290,7 +297,7 @@ A repository meets every one of these before its first per-PR run.
   - Scope beyond the plan.
   - Docs contradicting the code.
   - An ambiguous contract or field-mapping question.
-- Its only channel to GitHub is `git push`.
+- Its only way to change anything on GitHub is `git push`.
   - No `gh`, no PR comments, and no opening PRs.
   - GitHub has no simple permission for comments without wider access.
 - It never:
