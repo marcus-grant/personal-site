@@ -203,14 +203,13 @@ describe('navbar site links', () => {
 
   it('labels the site nav differently from the breadcrumb nav', () => {
     const document = parse(renderNunjucks(c));
-    const menu = document.querySelector('nav.navbar__menu');
-    const trail = document.querySelector('nav.navbar__trail');
-    assert.ok(menu?.getAttribute('aria-label'));
-    assert.ok(trail?.getAttribute('aria-label'));
-    assert.notEqual(
-      menu.getAttribute('aria-label'),
-      trail.getAttribute('aria-label'),
-    );
+    const menu = document.querySelector('nav.navbar__menu')
+      ?.getAttribute('aria-label');
+    const trail = document.querySelector('nav.navbar__trail')
+      ?.getAttribute('aria-label');
+    assert.ok(menu);
+    assert.ok(trail);
+    assert.notEqual(menu, trail);
   });
 
   it('renders the site nav with links, whatever the trail, and none without', () => {
