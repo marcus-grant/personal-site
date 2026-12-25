@@ -149,6 +149,12 @@ describe('footer', () => {
     );
     assert.equal(link?.textContent, site.source.label);
   });
+
+  it('links to the colophon, which the build writes', () => {
+    const link = document.querySelector('footer.footer a[href="/colophon/"]');
+    assert.equal(link?.textContent, 'Colophon');
+    assert.ok(fs.existsSync(path.join(out, 'colophon/index.html')));
+  });
 });
 
 describe('main', () => {
