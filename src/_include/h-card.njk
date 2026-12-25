@@ -1,0 +1,21 @@
+{#
+ # The home page's h-card, from the identity data file.
+ # Renders nothing while identity.name is empty.
+ # Author: Marcus Grant
+ # Created: 2026-12-25
+ # License: AGPL-3.0-or-later
+ #}
+{% if identity.name %}
+<section class="h-card">
+{% if identity.photo %}
+<img class="u-photo" src="{{ identity.photo }}" alt="">
+{% endif %}
+<p><a class="p-name u-url" href="{{ site.url }}/">{{ identity.name }}</a></p>
+{% if identity.pronoun %}
+<p class="p-pronoun">{{ identity.pronoun }}</p>
+{% endif %}
+{% if identity.note %}
+<p class="p-note">{{ identity.note }}</p>
+{% endif %}
+</section>
+{% endif %}
