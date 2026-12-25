@@ -42,6 +42,7 @@ This project adheres to [Semantic Versioning][semver].
 - Gruvbox colors in light and dark mode, following the system setting.
 - Styles for the page, the header, the footer and the gallery list.
 - Stylesheets published under names that carry a code of their contents.
+- The footer's source link shows and opens the commit that built the page.
 
 ### Changed
 
@@ -49,7 +50,6 @@ This project adheres to [Semantic Versioning][semver].
 - Docs now assign content staging and deploy to marcustack.
 - The test gate runs `node --test 'test/**/*.test.js'`.
 - Content markdown is no longer run through a template engine.
-- build-info.json no longer carries content_ref.
 - The gate runs ESLint, then the type check, then the tests.
 - Node 22.13.0 or later is required.
 - `resolveContentDirs` requires its options argument.
