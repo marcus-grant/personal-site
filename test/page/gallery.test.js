@@ -4,6 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-24
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-25
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -16,6 +17,10 @@ import { buildSite } from '../helper/site.js';
 import { GALLERY_EMPTY, GALLERY_INDEX } from '../helper/tree.js';
 
 /** @typedef {ReturnType<typeof parseHTML>['document']} ParsedDocument */
+
+const site = JSON.parse(
+  fs.readFileSync(path.resolve('src/_data/site.json'), 'utf8'),
+);
 
 /** @type {import('../../config/gallery-index.js').GalleryEntry[]} */
 const gallery = JSON.parse(fs.readFileSync(GALLERY_INDEX, 'utf8'));
@@ -50,6 +55,11 @@ describe('gallery page', () => {
   it('is written to /gallery/ with a heading', () => {
     const heading = page.document?.querySelector('body > main > h1');
     assert.equal(heading?.textContent, 'Galleries');
+  });
+
+  it('is titled Galleries, then the site title', () => {
+    const title = page.document?.querySelector('title');
+    assert.equal(title?.textContent, `Galleries - ${site.title}`);
   });
 
   it('links each title to its URL, in the order of the index', () => {
