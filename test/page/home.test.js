@@ -109,11 +109,11 @@ describe('header', () => {
     assert.equal(title?.textContent, site.title);
   });
 
-  it('links to About then Galleries, which the build writes', () => {
+  it('links to Posts, About and Galleries, which the build writes', () => {
     const links = [...document.querySelectorAll('nav.navbar__menu a')];
     assert.deepEqual(
       links.map((a) => a.textContent),
-      ['About', 'Galleries'],
+      ['Posts', 'About', 'Galleries'],
     );
     for (const link of links) {
       const href = link.getAttribute('href') ?? '';

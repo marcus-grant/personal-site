@@ -82,7 +82,7 @@ describe('gallery page', () => {
     const links = page.document?.querySelectorAll('nav.navbar__menu a');
     assert.deepEqual(
       [...links ?? []].map((a) => [a.textContent, a.getAttribute('href')]),
-      [['About', '/about/'], ['Galleries', '/gallery/']],
+      [['Posts', '/post/'], ['About', '/about/'], ['Galleries', '/gallery/']],
     );
   });
 });

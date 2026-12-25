@@ -65,6 +65,15 @@ describe('about page', () => {
   });
 });
 
+describe('posts page', () => {
+  it('is written to /post/ with its heading and title', () => {
+    assert.deepEqual(
+      headingAndTitle('post/index.html'),
+      ['Posts', `Posts - ${site.title}`],
+    );
+  });
+});
+
 describe('colophon page', () => {
   it('is written to /colophon/ with its heading and title', () => {
     assert.deepEqual(
