@@ -43,6 +43,8 @@ This project adheres to [Semantic Versioning][semver].
 - Styles for the page, the header, the footer and the gallery list.
 - Stylesheets published under names that carry a code of their contents.
 - The footer's source link shows and opens the commit that built the page.
+- About and colophon pages at `/about/` and `/colophon/`, from `src/page/`.
+- An About link in the navbar, and footer links starting with Colophon.
 
 ### Changed
 
@@ -74,6 +76,7 @@ This project adheres to [Semantic Versioning][semver].
 - The run in `doc/QA.md` starts with `npm ci`.
 - uv is now required to build the site, not only to test it.
   - The first build on a machine needs network access.
+- A page with a title shows it before the site's name in its browser tab.
 
 ### Removed
 
