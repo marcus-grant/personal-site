@@ -62,7 +62,11 @@
             },
             { "scope": "Code", "name": "Licence C", "href": "/license/c/" }
           ],
-          "source": { "label": "Source & <code>", "href": "/src/?a=1&b=2" }
+          "source": { "label": "Source & <code>", "href": "/src/?a=1&b=2" },
+          "link": [
+            { "href": "/first/?x=1&y=2", "label": "First & \"one\"" },
+            { "href": "/second/", "label": "<Second>" }
+          ]
         }
       }
     },

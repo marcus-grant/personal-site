@@ -20,3 +20,7 @@ body > main {
 h1 {
   --pico-font-size: 1.75rem;
 }
+
+h2 {
+  --pico-font-size: 1.5rem;
+}

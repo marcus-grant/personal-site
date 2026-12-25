@@ -4,7 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-22
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-24
+ * Revised: 2026-12-25
  */
 
 import { describe, it, before } from 'node:test';
@@ -36,6 +36,12 @@ import { renderJinja } from '../helper/jinja.js';
  * @property {string} href Home URL.
  * @property {Link[]} link Site links.
  * @property {Link[]} trail Breadcrumb trail.
+ */
+
+/**
+ * @typedef {object} Footer
+ * @property {Link} source The source link.
+ * @property {Link[]} link Page links.
  */
 
 /**
@@ -221,6 +227,34 @@ describe('navbar site links', () => {
     assert.equal(empty.querySelectorAll('nav').length, 1);
     assert.ok(empty.querySelector('nav.navbar__trail'));
     assert.equal(empty.querySelector('ul'), null);
+  });
+});
+
+describe('footer partial', () => {
+  it('renders the links in order after the source link, if it has any', () => {
+    const c = fixtureCase('footer');
+    const { footer } = /** @type {{ footer: Footer }} */ (c.context);
+    const links = [...parse(renderNunjucks(c)).querySelectorAll(
+      'footer.footer > p > a',
+    )];
+    const source = links.findIndex(
+      (a) => a.getAttribute('href') === footer.source.href,
+    );
+
+    assert.deepEqual(
+      links.slice(source + 1).map((a) => [
+        a.getAttribute('href'),
+        a.textContent,
+      ]),
+      footer.link.map((l) => [l.href, l.label]),
+    );
+
+    const context = { footer: { ...footer, link: [] } };
+    const empty = parse(renderNunjucks({ ...c, context }));
+    assert.equal(
+      empty.querySelector('footer.footer > p')?.lastChild?.textContent,
+      footer.source.label,
+    );
   });
 });
 

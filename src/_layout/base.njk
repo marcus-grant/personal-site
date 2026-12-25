@@ -11,7 +11,11 @@
 {% set navbar = {
   title: site.title,
   href: "/",
-  link: [{ href: "/gallery/", label: "Galleries" }],
+  link: [
+    { href: "/post/", label: "Posts" },
+    { href: "/about/", label: "About" },
+    { href: "/gallery/", label: "Galleries" }
+  ],
   trail: []
 } %}
 {% set source = site.source %}
@@ -24,7 +28,8 @@
 {% set footer = {
   holder: site.author,
   license: site.license,
-  source: source
+  source: source,
+  link: [{ href: "/colophon/", label: "Colophon" }]
 } %}
 <body>
 {% include "shared/navbar.html" %}

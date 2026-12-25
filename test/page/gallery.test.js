@@ -4,6 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-24
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-25
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -16,6 +17,10 @@ import { buildSite } from '../helper/site.js';
 import { GALLERY_EMPTY, GALLERY_INDEX } from '../helper/tree.js';
 
 /** @typedef {ReturnType<typeof parseHTML>['document']} ParsedDocument */
+
+const site = JSON.parse(
+  fs.readFileSync(path.resolve('src/_data/site.json'), 'utf8'),
+);
 
 /** @type {import('../../config/gallery-index.js').GalleryEntry[]} */
 const gallery = JSON.parse(fs.readFileSync(GALLERY_INDEX, 'utf8'));
@@ -52,6 +57,11 @@ describe('gallery page', () => {
     assert.equal(heading?.textContent, 'Galleries');
   });
 
+  it('is titled Galleries, then the site title', () => {
+    const title = page.document?.querySelector('title');
+    assert.equal(title?.textContent, `Galleries - ${site.title}`);
+  });
+
   it('links each title to its URL, in the order of the index', () => {
     const links = page.document?.querySelectorAll('main .gallery__entry > a');
     assert.deepEqual(
@@ -69,9 +79,11 @@ describe('gallery page', () => {
   });
 
   it('carries the site links in its header', () => {
-    const link = page.document?.querySelector('nav.navbar__menu a');
-    assert.equal(link?.textContent, 'Galleries');
-    assert.equal(link?.getAttribute('href'), '/gallery/');
+    const links = page.document?.querySelectorAll('nav.navbar__menu a');
+    assert.deepEqual(
+      [...links ?? []].map((a) => [a.textContent, a.getAttribute('href')]),
+      [['Posts', '/post/'], ['About', '/about/'], ['Galleries', '/gallery/']],
+    );
   });
 });
 

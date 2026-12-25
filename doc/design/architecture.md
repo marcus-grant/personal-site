@@ -203,11 +203,12 @@ Where that stage lands in marcustack's sequence is undecided.
   - `navbar` holds the title, the home URL, and two lists of links.
     - They are the site links and the breadcrumb trail.
   - `footer` holds the copyright holder, licenses and source link.
+    - It also holds a list of page links.
   - `gallery` holds the list of galleries.
   - None reads site data directly.
     - The base layout builds the `navbar` and `footer` objects.
       - Titles, licenses and the source link are from `src/_data/site.json`.
-      - The site links are written in the layout.
+      - The site links and the page links are written in the layout.
     - The gallery page builds the `gallery` object from the gallery index.
     - Galleria can build them from its own configuration.
 - Class names match Galleria's existing navbar block.
@@ -224,6 +225,12 @@ Where that stage lands in marcustack's sequence is undecided.
   - Its crumbs form an ordered list.
   - The last crumb's link is marked `aria-current="page"`.
   - Nothing on this site passes a trail yet.
+- The footer's page links are its `link` list.
+  - They follow the source link.
+  - An empty list adds nothing.
+- The navbar holds only what people come to the site for.
+  - Any other page is linked in the footer.
+  - Adding a link to the navbar is the maintainer's decision.
 
 ### Escaping
 

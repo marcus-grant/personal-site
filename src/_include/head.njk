@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ site.title }}</title>
+<title>{% if title %}{{ title }} - {% endif %}{{ site.title }}</title>
 {% for href in stylesheet %}
 <link rel="stylesheet" href="{{ href }}">
 {% endfor %}

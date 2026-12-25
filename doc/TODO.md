@@ -89,21 +89,26 @@ Features deferred past the MVP are listed in
 - Each type's listing is the parent crumb in its posts' trails.
 - How post type and listing membership reach each page is open.
   - Decide it when ft/article-render is planned, since it builds trails.
+- The listing replaces the placeholder `src/page/post.md`.
+  - It takes the same address, `/post/`.
+- Undecided:
+  - Whether the home page lists the newest posts.
+- On a phone 390 pixels wide:
+  - Three navbar links fit on one line beside the site's title.
+  - Four do not.
 - Visual review applies.
 
-### ft/slash-pages
+### doc/about-page
 
-- A pages directory with a directory data file.
-  - It sets the layout and `/<slug>/` permalinks.
-- `/about/`, `/colophon/`, and the no-JS page.
-- The colophon credits brennan.day and Gruvbox.
-  - This follows `design/brennan-day.md`.
-- The no-JS page states what works and what degrades.
-  - It covers this site's own features.
-- Links to these pages join the navbar's site links.
-  - The list exists: `link` in the navbar's input object.
-  - The base layout builds it, and holds the Galleries link.
-- Visual review applies.
+- `/about/` is a placeholder.
+  - It waits for the maintainer to:
+    - Decide how it is organized.
+    - Write it.
+- That includes the projects section.
+  - It is a short list, chosen by hand, of things made or in progress.
+- Projects may later get a page of its own.
+  - Its address is not decided.
+  - It carries none of the permanence that post addresses do.
 
 ### ft/indieweb-head
 
@@ -119,6 +124,8 @@ Features deferred past the MVP are listed in
   - webmention.io registration
   - The rel-me round trip with each silo
 - Serving the domain belongs to marcustack, not this repo.
+- The `/about/` page exists.
+  - `design/indieweb.md` puts a second h-card on it.
 
 ### ft/feed
 
@@ -135,6 +142,14 @@ Features deferred past the MVP are listed in
 
 - A plain-text version of each article, linked as an alternate.
 - Design open: what text, at what URL, linked how.
+
+### chr/package-update
+
+- Update the development packages with known vulnerabilities.
+- It waits until the guest wedding gallery is deployed.
+- `npm audit` listed 18 on 2026-12-25, all rated high.
+- `npm audit --omit=dev` listed none, so visitors get none of that code.
+  - Some of the packages run during the build.
 
 ### chr/eleventy-types
 
