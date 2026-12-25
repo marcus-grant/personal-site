@@ -79,9 +79,11 @@ describe('gallery page', () => {
   });
 
   it('carries the site links in its header', () => {
-    const link = page.document?.querySelector('nav.navbar__menu a');
-    assert.equal(link?.textContent, 'Galleries');
-    assert.equal(link?.getAttribute('href'), '/gallery/');
+    const links = page.document?.querySelectorAll('nav.navbar__menu a');
+    assert.deepEqual(
+      [...links ?? []].map((a) => [a.textContent, a.getAttribute('href')]),
+      [['About', '/about/'], ['Galleries', '/gallery/']],
+    );
   });
 });
 

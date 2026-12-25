@@ -56,6 +56,15 @@ function headingAndTitle(file) {
   ];
 }
 
+describe('about page', () => {
+  it('is written to /about/ with its heading and title', () => {
+    assert.deepEqual(
+      headingAndTitle('about/index.html'),
+      ['About', `About - ${site.title}`],
+    );
+  });
+});
+
 describe('colophon page', () => {
   it('is written to /colophon/ with its heading and title', () => {
     assert.deepEqual(

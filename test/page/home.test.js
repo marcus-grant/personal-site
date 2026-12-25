@@ -3,7 +3,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-13
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-24
+ * Revised: 2026-12-25
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -109,13 +109,16 @@ describe('header', () => {
     assert.equal(title?.textContent, site.title);
   });
 
-  it('links to the gallery page, which the build writes', () => {
+  it('links to About then Galleries, which the build writes', () => {
     const links = [...document.querySelectorAll('nav.navbar__menu a')];
     assert.deepEqual(
-      links.map((a) => [a.textContent, a.getAttribute('href')]),
-      [['Galleries', '/gallery/']],
+      links.map((a) => a.textContent),
+      ['About', 'Galleries'],
     );
-    assert.ok(fs.existsSync(path.join(out, 'gallery/index.html')));
+    for (const link of links) {
+      const href = link.getAttribute('href') ?? '';
+      assert.ok(fs.existsSync(path.join(out, href, 'index.html')), href);
+    }
   });
 
   it('renders no trail nav when the trail is empty', () => {
