@@ -614,6 +614,10 @@ Shell uses `#` lines after the shebang:
 Python puts the header inside the module docstring, after the shebang.
 See `script/hook/commit-msg` for an example.
 
+A markdown page puts the header inside its front matter, as `#` lines.
+The front matter has to come first in the file.
+See `src/page/about.md` for an example.
+
 A stylesheet holding rule blocks copied from another project adds an
 origin line; see `design/brennan-day.md`.
 

@@ -16,16 +16,14 @@ It points to a local fork for everything else.
 ## Taken into the MVP
 
 - Slash pages.
-  - One markdown file per page under a pages directory.
+  - One markdown file per page, in `src/page/`.
   - A directory data file sets the layout.
   - It also sets a `/<slug>/` permalink.
+  - `/about/` and `/colophon/` exist.
 - Build commit in the footer.
   - The footer's source link shows the renderer repo's commit.
   - The date is deferred.
     - See ft/build-date in [`../TODO.md`](../TODO.md).
-- A no-JS page.
-  - It states what works and what degrades without JavaScript.
-  - It is written for this site's own features.
 - A `collection:` frontmatter key.
   - Only the key is taken.
   - The collection registry, pages, and validator are deferred.
@@ -48,6 +46,12 @@ These exist in the reference because of volume.
 - Curated collections.
 - The Eleventy config split into modules.
 - OG image generation.
+
+## Not taken
+
+- A page on JavaScript.
+  - It would state what works and what degrades without it.
+  - This site has no JavaScript, and the colophon says so.
 
 ## CSS findings
 
@@ -123,7 +127,7 @@ The origin line reads:
 
 Credit goes to the reference for styling and web-commons practices.
 Credit goes to Gruvbox for the palette.
-Both appear on a colophon slash page.
+Both appear on the colophon, at `/colophon/`.
 
 ## Studying it further
 
