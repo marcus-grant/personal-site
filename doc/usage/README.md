@@ -7,7 +7,8 @@ Covers the build pipeline.
 
 - [`build.md`](./build.md)
   - 11ty configuration, development requirements, justfile recipes.
-  - Build-info metadata, and viewing the dev server from another device.
+  - The footer's source link.
+  - Viewing the dev server from another device.
 
 ## Quick reference
 

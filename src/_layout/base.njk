@@ -3,7 +3,7 @@
  # Author: Marcus Grant
  # Created: 2026-12-13
  # License: AGPL-3.0-or-later
- # Revised: 2026-12-24
+ # Revised: 2026-12-25
  #}
 <!DOCTYPE html>
 <html lang="{{ site.language }}">
@@ -14,10 +14,17 @@
   link: [{ href: "/gallery/", label: "Galleries" }],
   trail: []
 } %}
+{% set source = site.source %}
+{% if sourceCommit %}
+  {% set source = {
+    label: site.source.label + " (" + sourceCommit.substring(0, 7) + ")",
+    href: site.source.href + "/tree/" + sourceCommit
+  } %}
+{% endif %}
 {% set footer = {
   holder: site.author,
   license: site.license,
-  source: site.source
+  source: source
 } %}
 <body>
 {% include "shared/navbar.html" %}

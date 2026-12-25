@@ -11,6 +11,7 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readCommit } from './config/commit.js';
 import {
   CONTENT_DIRS,
   contentIgnores,
@@ -82,6 +83,8 @@ const CSS_DIR = 'css';
  * settings to an Eleventy configuration.
  * Mounts the content checkout at src/content before Eleventy reads the
  * input, and maps mounted pages to URLs without the mount prefix.
+ * Reads the commit checked out in the working directory for the footer,
+ * and prints why when it is not known.
  * Each build publishes the stylesheets into the output's css directory
  * and deletes whatever else it held.
  * @param {object} eleventyConfig The Eleventy configuration object.
@@ -129,6 +132,12 @@ export function configure(eleventyConfig, options) {
   eleventyConfig.addGlobalData('permalink', () => contentPermalink);
 
   eleventyConfig.addGlobalData('galleryIndex', galleryIndex);
+
+  // Read once, from the folder the build runs in, which holds src/.
+  const commit = readCommit(process.cwd(), (reason) => {
+    console.warn(`The footer shows no commit: ${reason}`);
+  });
+  eleventyConfig.addGlobalData('sourceCommit', () => commit);
 
   // Stylesheets are named and written before each build, so a rebuild
   // of the dev server picks up an edit.

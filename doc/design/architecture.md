@@ -250,32 +250,12 @@ Every deployed build of the site is a function of three inputs.
    - Their names carry their contents, and each site states them.
    - [`css.md`](./css.md) describes this.
 
-Until the theme repo exists, the theme version slot is recorded as
-`inline` to indicate the in-repo CSS was used instead of a shared theme.
-
 The gallery index is a further input.
-It has no git ref, and `build-info.json` does not record it.
+It has no git ref.
 
-### Build metadata
-
-Each build writes a `build-info.json` file into the build output.
-
-Shape:
-
-```json
-{
-  "renderer_ref": "def456...",
-  "theme_version": "inline",
-  "built_at": "2026-04-29T14:30Z"
-}
-```
-
-The content commit is owned by the marcustack stage that updates the
-checkout.
-The renderer records only its own commit.
-This file tells marcustack which renderer produced a build.
-Which content was live on a date comes from marcustack's own record of
-the content commit.
+The footer's source link shows the renderer's commit.
+[`../usage/build.md`](../usage/build.md), "Source link in the footer",
+describes it.
 
 ## marcustack integration
 

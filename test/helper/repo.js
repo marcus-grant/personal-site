@@ -1,9 +1,10 @@
 /*
- * Temporary git repositories for tests of the tracked hooks and the
- * setup recipe.
+ * Temporary git repositories for tests of the tracked hooks, the setup
+ * recipe and the commit the build reads.
  * Author: Marcus Grant
  * Created: 2026-12-23
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-25
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -76,6 +77,19 @@ export function git(repo, ...args) {
 }
 
 /**
+ * Makes a directory a repository on main with one empty commit and no
+ * hooks.
+ * @param {Repo} repo Repository to create; its directory must exist.
+ * @throws {Error} When git fails.
+ */
+export function initRepo(repo) {
+  git(repo, 'init', '--quiet', '--template=', '--initial-branch=main');
+  git(repo, 'config', 'user.name', 'Test');
+  git(repo, 'config', 'user.email', 'test@example.invalid');
+  git(repo, 'commit', '--quiet', '--allow-empty', '-m', 'Tst: Seed');
+}
+
+/**
  * Creates a repository on main with one empty commit and no hooks.
  * @returns {Repo} The new repository.
  */
@@ -84,10 +98,7 @@ export function makeRepo() {
   const repo = { root, dir: path.join(root, 'repo') };
 
   fs.mkdirSync(repo.dir);
-  git(repo, 'init', '--quiet', '--template=', '--initial-branch=main');
-  git(repo, 'config', 'user.name', 'Test');
-  git(repo, 'config', 'user.email', 'test@example.invalid');
-  git(repo, 'commit', '--quiet', '--allow-empty', '-m', 'Tst: Seed');
+  initRepo(repo);
   return repo;
 }
 

@@ -19,12 +19,6 @@ The CHANGELOG is the record.
 Features deferred past the MVP are listed in
 [`design/brennan-day.md`](./design/brennan-day.md).
 
-## Launch
-
-- The site goes public together with the guest wedding collection.
-- marcustack supplies the gallery index the build needs.
-  - See [`design/README.md`](./design/README.md), "Topics".
-
 ## Planned PRs
 
 ### doc/post-contract
@@ -96,18 +90,6 @@ Features deferred past the MVP are listed in
 - How post type and listing membership reach each page is open.
   - Decide it when ft/article-render is planned, since it builds trails.
 - Visual review applies.
-
-### ft/build-footer
-
-- A git data file with the renderer's commit hash and date.
-- Needs a ruling.
-  - Commit date or build time.
-- The footer renders both.
-- Visual review applies.
-- build-info.json records only the renderer's commit.
-  - marcustack owns the content commit.
-- The footer is a shared partial; see `CONTRIBUTE.md`.
-  - Commit data enters through its input object, in the subset.
 
 ### ft/slash-pages
 
@@ -189,3 +171,13 @@ Features deferred past the MVP are listed in
 - Record the mechanism.
   - An authenticated endpoint that commits to the content repo.
   - It then triggers a rebuild.
+
+### ft/build-date
+
+- Deferred, and not ordered against the other entries.
+- Question: does the footer show a date, and which one?
+- A commit date changes only when this repository's commit changes.
+- A build time changes every page on every build.
+  - The deploy is expected to upload only files whose content changed.
+  - It would then upload every page each time.
+- Neither date says when the content last changed.
