@@ -73,6 +73,7 @@ Color variables come in two layers, both defined in
 No other stylesheet of the renderer's own holds a color value or names a
 palette color.
 `test/style/color.test.js` enforces both.
+Of color values, it catches hex colors, `rgb()`, `hsl()`, `white` and `black`.
 
 Pico's color variables for text, links, borders, surfaces, selected text
 and marked text are set from the second layer.
