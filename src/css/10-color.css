@@ -1,0 +1,140 @@
+/*
+ * Colors: the Gruvbox palette, what each color is for in light and dark
+ * mode, and Pico's color variables set from those roles.
+ * The only stylesheet that holds color values.
+ * Author: Marcus Grant
+ * Created: 2026-12-25
+ * License: AGPL-3.0-or-later
+ */
+
+/* The palette. No other stylesheet uses these names. */
+:root {
+  /* Replaces the stock light background, which reads too yellow. */
+  --gruvbox-paper: #f8f2e0;
+  /* The stock light background: unused, --gruvbox-paper replaces it. */
+  --gruvbox-light0: #fbf1c7;
+  --gruvbox-light1: #ebdbb2;
+  --gruvbox-light2: #d5c4a1;
+  --gruvbox-light4: #a89984;
+  --gruvbox-dark0: #282828;
+  --gruvbox-dark1: #3c3836;
+  --gruvbox-dark2: #504945;
+  --gruvbox-dark3: #665c54;
+  --gruvbox-faded-blue: #076678;
+  --gruvbox-bright-blue: #83a598;
+  --gruvbox-bright-yellow: #fabd2f;
+}
+
+/* What each color is for. */
+:root {
+  --color-background: var(--gruvbox-paper);
+  --color-text: var(--gruvbox-dark1);
+  --color-text-secondary: var(--gruvbox-dark3);
+  --color-link: var(--gruvbox-faded-blue);
+  --color-link-hover: var(--gruvbox-dark1);
+  --color-border: var(--gruvbox-light2);
+  --color-selection: var(--gruvbox-light2);
+  --color-selection-text: var(--gruvbox-dark1);
+  --color-mark: var(--gruvbox-bright-yellow);
+  --color-mark-text: var(--gruvbox-dark0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--gruvbox-dark0);
+    --color-text: var(--gruvbox-light1);
+    --color-text-secondary: var(--gruvbox-light4);
+    --color-link: var(--gruvbox-bright-blue);
+    --color-link-hover: var(--gruvbox-light1);
+    --color-border: var(--gruvbox-dark2);
+    --color-selection: var(--gruvbox-dark2);
+    --color-selection-text: var(--gruvbox-light1);
+  }
+}
+
+/*
+ * Pico's color variables. Every surface takes the page background.
+ * As specific as Pico's own light and dark selectors, and after them.
+ */
+:root:not([data-theme]) {
+  --pico-background-color: var(--color-background);
+  --pico-color: var(--color-text);
+  --pico-muted-color: var(--color-text-secondary);
+  --pico-muted-border-color: var(--color-border);
+  --pico-border-color: var(--color-border);
+  --pico-underline: var(--color-text);
+  --pico-text-selection-color: var(--color-selection);
+
+  --pico-h1-color: var(--color-text);
+  --pico-h2-color: var(--color-text);
+  --pico-h3-color: var(--color-text);
+  --pico-h4-color: var(--color-text);
+  --pico-h5-color: var(--color-text);
+  --pico-h6-color: var(--color-text);
+
+  --pico-primary: var(--color-link);
+  --pico-primary-background: var(--color-link);
+  --pico-primary-border: var(--color-link);
+  --pico-primary-focus: var(--color-link);
+  --pico-primary-underline: var(--color-link);
+  --pico-primary-hover: var(--color-link-hover);
+  --pico-primary-hover-background: var(--color-link-hover);
+  --pico-primary-hover-border: var(--color-link-hover);
+  --pico-primary-hover-underline: var(--color-link-hover);
+  --pico-primary-inverse: var(--color-background);
+
+  --pico-secondary: var(--color-text-secondary);
+  --pico-secondary-background: var(--color-text-secondary);
+  --pico-secondary-border: var(--color-text-secondary);
+  --pico-secondary-focus: var(--color-text-secondary);
+  --pico-secondary-underline: var(--color-text-secondary);
+  --pico-secondary-hover: var(--color-text);
+  --pico-secondary-hover-background: var(--color-text);
+  --pico-secondary-hover-border: var(--color-text);
+  --pico-secondary-hover-underline: var(--color-text);
+  --pico-secondary-inverse: var(--color-background);
+
+  --pico-contrast: var(--color-text);
+  --pico-contrast-background: var(--color-text);
+  --pico-contrast-border: var(--color-text);
+  --pico-contrast-focus: var(--color-text);
+  --pico-contrast-underline: var(--color-text);
+  --pico-contrast-hover: var(--color-text);
+  --pico-contrast-hover-background: var(--color-text);
+  --pico-contrast-hover-border: var(--color-text);
+  --pico-contrast-hover-underline: var(--color-text);
+  --pico-contrast-inverse: var(--color-background);
+
+  --pico-code-background-color: var(--color-background);
+  --pico-code-color: var(--color-text);
+  --pico-code-kbd-background-color: var(--color-text);
+  --pico-code-kbd-color: var(--color-background);
+
+  --pico-mark-background-color: var(--color-mark);
+  --pico-mark-color: var(--color-mark-text);
+
+  --pico-blockquote-border-color: var(--color-border);
+  --pico-blockquote-footer-color: var(--color-text-secondary);
+
+  --pico-card-background-color: var(--color-background);
+  --pico-card-border-color: var(--color-border);
+  --pico-card-sectioning-background-color: var(--color-background);
+
+  --pico-table-border-color: var(--color-border);
+  --pico-table-row-stripped-background-color: var(--color-background);
+}
+
+/*
+ * Pico sets no color for selected text. Without one, links would keep
+ * theirs on the selection, too faint in dark mode.
+ */
+::selection {
+  color: var(--color-selection-text);
+}
+
+/* A link in marked text takes the mark's text color, hovered or not. */
+mark {
+  --pico-primary: var(--color-mark-text);
+  --pico-primary-hover: var(--color-mark-text);
+  --pico-primary-underline: var(--color-mark-text);
+}
