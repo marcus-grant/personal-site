@@ -1,5 +1,6 @@
 /*
- * Structural tests for the markdown pages in src/page/.
+ * Structural tests for the markdown pages in src/page/, and for what
+ * the built pages share.
  * Author: Marcus Grant
  * Created: 2026-12-25
  * License: AGPL-3.0-or-later
@@ -91,6 +92,29 @@ describe('colophon page', () => {
       data.permalink({ page: { filePathStem: '/page/colophon' } }),
       '/colophon/',
     );
+  });
+});
+
+describe('webmention endpoint', () => {
+  // Content pages have no layout yet, so only these have a head.
+  it('declares the webmention endpoint once on each page with a head', () => {
+    for (const file of [
+      'index.html',
+      'about/index.html',
+      'colophon/index.html',
+      'gallery/index.html',
+      'post/index.html',
+    ]) {
+      const links = parsePage(file).querySelectorAll(
+        'head > link[rel="webmention"]',
+      );
+
+      assert.deepEqual(
+        [...links].map((link) => link.getAttribute('href')),
+        ['https://webmention.io/marcusgrant.se/webmention'],
+        file,
+      );
+    }
   });
 });
 
