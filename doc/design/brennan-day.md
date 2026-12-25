@@ -19,10 +19,10 @@ It points to a local fork for everything else.
   - One markdown file per page under a pages directory.
   - A directory data file sets the layout.
   - It also sets a `/<slug>/` permalink.
-- Build commit hash and date in the footer.
-  - They come from a git data file.
-  - It reads the renderer repo's commit.
-  - Whether the date is the commit date or the build time is open.
+- Build commit in the footer.
+  - The footer's source link shows the renderer repo's commit.
+  - The date is deferred.
+    - See ft/build-date in [`../TODO.md`](../TODO.md).
 - A no-JS page.
   - It states what works and what degrades without JavaScript.
   - It is written for this site's own features.

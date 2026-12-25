@@ -71,7 +71,6 @@ Minimal plugin set.
   - Static HTML, CSS, assets ready to deploy.
   - `_site/css/` holds the published stylesheets and nothing else.
     - [`../design/css.md`](../design/css.md) says how they are named.
-  - Includes the `build-info.json` file (below).
 
 ### Requirements
 
@@ -81,7 +80,8 @@ Building the site needs Node and uv.
 - Node.
   - The required version is declared in `package.json` `engines`.
   - Latest stable.
-- git, for the hooks and their tests.
+- git, for the hooks, the tests, and the commit in the footer.
+  - The build works without it.
 - `just`, the task runner.
   - The pre-commit hook and the tests run it too.
 - `python3`, for the commit-msg hook and `script/check-message`.
@@ -162,34 +162,36 @@ The build and the tests never run it and never download Pico.
 `test/page/stylesheet.test.js` pins Pico's published name, so a new
 version changes that test too.
 
-## Build-info metadata
+## Source link in the footer
 
-Every build writes a `build-info.json` file into the output root.
+The footer's source link shows which commit of this repository built the
+page, and opens the repository at that commit.
 
-Shape:
+- Its text is `Source (1a2b3c4)`, with the first 7 characters of the hash.
+- Its address is the repository's, then `/tree/`, then the full hash.
+  - The repository's address and the word `Source` are in
+    `src/_data/site.json`.
 
-```json
-{
-  "renderer_ref": "fed654cba321...",
-  "theme_version": "inline",
-  "built_at": "2026-04-29T14:30Z"
-}
-```
+The link is the plain word `Source`, opening the repository itself, when
+the commit is not known.
 
-Field semantics:
+- git is not installed.
+- git exits with an error.
+  - The folder is not in a repository.
+  - The repository has no commit.
+  - The repository belongs to another user.
+- The folder the build runs in is not the top folder of its repository.
+  - git would answer with the commit of the repository around it.
 
-- `renderer_ref`
-  - Git commit hash of this repo at build time.
-  - Computed via `git rev-parse HEAD`.
-- `theme_version`
-  - Pinned shared theme version, or `inline` if using in-repo CSS.
-  - See [`../design/css.md`](../design/css.md).
-    - It covers the plan for a shared theme.
-- `built_at`
-  - ISO 8601 UTC timestamp at minute precision.
+That never fails the build.
+It prints one line saying that the footer shows no commit, and why.
 
-The content commit is recorded by marcustack, not in this file.
-This file tells marcustack which renderer produced a build.
+The commit is read once, when the build starts.
+
+- A running dev server keeps it until restarted.
+- Uncommitted changes are built, but the link does not show them.
+- The link to a commit that has not been pushed does not open on GitHub
+  until it is.
 
 ## Local dev workflow
 
