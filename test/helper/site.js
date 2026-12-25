@@ -4,6 +4,7 @@
  * Author: Marcus Grant
  * Created: 2026-12-24
  * License: AGPL-3.0-or-later
+ * Revised: 2026-12-25
  */
 
 // @ts-nocheck
@@ -32,10 +33,11 @@ const repoSrc = fileURLToPath(new URL('../../src', import.meta.url));
  * directory, so the build runs in a temp copy of src/, never the repo.
  * The working directory is restored afterwards.
  * @param {string} galleryIndexPath Absolute path of the gallery index.
+ * @param {import('./tree.js').Tree} [tree] A tree to build, in place of
+ * a new copy of src/. Building it again writes the same output.
  * @returns {Promise<BuiltSite>} The finished build.
  */
-export async function buildSite(galleryIndexPath) {
-  const tree = makeTree(repoSrc);
+export async function buildSite(galleryIndexPath, tree = makeTree(repoSrc)) {
   const out = path.join(tree.root, 'out');
   const cwd = process.cwd();
   process.chdir(tree.site);

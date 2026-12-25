@@ -1,11 +1,15 @@
 {#
- # Document head: charset, viewport, and title.
+ # Document head: charset, viewport, title and stylesheets.
  # Author: Marcus Grant
  # Created: 2026-12-13
  # License: AGPL-3.0-or-later
+ # Revised: 2026-12-25
  #}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ site.title }}</title>
+{% for href in stylesheet %}
+<link rel="stylesheet" href="{{ href }}">
+{% endfor %}
 </head>

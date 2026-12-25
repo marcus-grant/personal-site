@@ -4,12 +4,13 @@
  * Author: Marcus Grant
  * Created: 2026-06-09
  * License: AGPL-3.0-or-later
- * Revised: 2026-12-24
+ * Revised: 2026-12-25
  */
 
 // @ts-nocheck
 
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   CONTENT_DIRS,
   contentIgnores,
@@ -21,6 +22,11 @@ import {
   mountContent,
 } from './config/content-mount.js';
 import { readGalleryIndex } from './config/gallery-index.js';
+import {
+  listStylesheets,
+  nameStylesheets,
+  writeStylesheets,
+} from './config/stylesheet.js';
 import rssPlugin from '@11ty/eleventy-plugin-rss';
 import syntaxHighlightPlugin from '@11ty/eleventy-plugin-syntaxhighlight';
 import Image from '@11ty/eleventy-img';
@@ -60,11 +66,24 @@ async function imageShortcode(src, alt, sizes = '100vw') {
 /** Eleventy's input directory, relative to the project root. */
 const INPUT = 'src';
 
+/** Pico's stylesheet, stored with the renderer. */
+const PICO = fileURLToPath(
+  new URL('./vendor/pico/pico.min.css', import.meta.url),
+);
+
 /**
- * Applies the content, plugin, shortcode, and passthrough settings to an
- * Eleventy configuration.
+ * The directory of the renderer's own stylesheets, within the input,
+ * and of every published stylesheet, within the output.
+ */
+const CSS_DIR = 'css';
+
+/**
+ * Applies the content, stylesheet, plugin, shortcode, and passthrough
+ * settings to an Eleventy configuration.
  * Mounts the content checkout at src/content before Eleventy reads the
  * input, and maps mounted pages to URLs without the mount prefix.
+ * Each build publishes the stylesheets into the output's css directory
+ * and deletes whatever else it held.
  * @param {object} eleventyConfig The Eleventy configuration object.
  * @param {object} options Locations the build reads from.
  * @param {string | undefined} options.contentPath Path to the content
@@ -110,6 +129,22 @@ export function configure(eleventyConfig, options) {
   eleventyConfig.addGlobalData('permalink', () => contentPermalink);
 
   eleventyConfig.addGlobalData('galleryIndex', galleryIndex);
+
+  // Stylesheets are named and written before each build, so a rebuild
+  // of the dev server picks up an edit.
+  let stylesheet = [];
+  eleventyConfig.on('eleventy.before', ({ directories, outputMode }) => {
+    const own = path.resolve(INPUT, CSS_DIR);
+    const named = nameStylesheets(listStylesheets(PICO, own));
+    if (outputMode === 'fs') {
+      writeStylesheets(named, path.resolve(directories.output, CSS_DIR));
+    }
+    stylesheet = named.map(({ name }) => `/${CSS_DIR}/${name}`);
+  });
+  eleventyConfig.addGlobalData('stylesheet', () => stylesheet);
+  // Not ignored as templates like the assets: an ignored path is not
+  // watched either, and .css is no template format.
+  eleventyConfig.addWatchTarget(`./${INPUT}/${CSS_DIR}/`);
 
   // Plugins
   eleventyConfig.addPlugin(rssPlugin);
