@@ -17,5 +17,12 @@
 {% if identity.note %}
 <p class="p-note">{{ identity.note }}</p>
 {% endif %}
+{% if identity.silo | length %}
+<ul>
+{% for silo in identity.silo %}
+<li>{{ silo.name }}: <a href="{{ silo.url }}"{% if silo.rel_me %} rel="me"{% endif %}>{{ silo.handle }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
 </section>
 {% endif %}

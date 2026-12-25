@@ -18,11 +18,20 @@ import { GALLERY_INDEX, makeTree } from '../helper/tree.js';
 /** @typedef {ReturnType<typeof parseHTML>['document']} ParsedDocument */
 
 /**
+ * @typedef {object} Silo
+ * @property {string} name Name of the service.
+ * @property {string} handle The person's name there.
+ * @property {string} url Address of the profile.
+ * @property {boolean} rel_me Whether the link is marked rel="me".
+ */
+
+/**
  * @typedef {object} Identity
  * @property {string} name Name, or empty for no h-card.
  * @property {string} photo Address of the photo, or empty.
  * @property {string} pronoun Pronouns, or empty.
  * @property {string} note Short bio, or empty.
+ * @property {Silo[]} [silo] Profiles elsewhere.
  */
 
 const repoSrc = path.resolve('src');
@@ -30,12 +39,29 @@ const site = JSON.parse(
   fs.readFileSync(path.join(repoSrc, '_data/site.json'), 'utf8'),
 );
 
+/** @type {Silo[]} */
+const SILO = [
+  {
+    name: 'Social',
+    handle: '@ada@social.example',
+    url: 'https://social.example/@ada',
+    rel_me: true,
+  },
+  {
+    name: 'Forge',
+    handle: 'ada',
+    url: 'https://forge.example/ada',
+    rel_me: false,
+  },
+];
+
 /** @type {Identity} */
 const ADA = {
   name: 'Ada Example',
   photo: 'https://ada.example/photo.jpg',
   pronoun: 'they/them',
   note: 'Writes about engines.',
+  silo: SILO,
 };
 
 /**
@@ -85,6 +111,23 @@ describe('h-card on the home page', () => {
     assert.equal(note?.textContent, ADA.note);
   });
 
+  it('lists each profile, marked rel=me only when asked', async () => {
+    const document = await homePage(ADA);
+    const items = [...document.querySelectorAll('.h-card > .p-note + ul > li')];
+
+    assert.deepEqual(
+      items.map((li) => {
+        const link = li.querySelector('a');
+        return [
+          li.textContent,
+          link?.getAttribute('href'),
+          link?.getAttribute('rel') === 'me',
+        ];
+      }),
+      SILO.map((s) => [`${s.name}: ${s.handle}`, s.url, s.rel_me]),
+    );
+  });
+
   // One test: that there is no h-card is true before the code exists.
   it('shows only the name when that is all there is, and nothing without it', async () => {
     const named = await homePage({
@@ -92,6 +135,7 @@ describe('h-card on the home page', () => {
       photo: '',
       pronoun: '',
       note: '',
+      silo: [],
     });
     assert.deepEqual(
       [...named.querySelectorAll('.h-card *')].map((el) => el.tagName),
