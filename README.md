@@ -15,6 +15,11 @@ renderer can evolve independently.
 
 ## First look
 
+Building the site needs Node, `just` and `uv`.
+The first build on a machine downloads b3c32 through uv, so it needs
+network access.
+`doc/usage/build.md` lists every requirement.
+
 ```bash
 # Clone both repos as siblings
 git clone git@github.com:marcus-grant/personal-site.git
@@ -34,6 +39,9 @@ just serve
 ```
 
 Output lands in `_site/`.
+
+Pico CSS is stored in `vendor/pico/`.
+`just vendor-pico VERSION` stores another release of it.
 
 ## Documentation
 

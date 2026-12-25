@@ -47,8 +47,8 @@ The renderer reads content from a configurable path, exposed as the
 #### How the renderer reads content
 
 - Eleventy's input directory is `src/` in this repo.
-  - Includes, layouts, data and assets live inside it.
-  - They are `_include`, `_layout`, `_data` and `asset`.
+  - Includes, layouts, data, assets and stylesheets live inside it.
+  - They are `_include`, `_layout`, `_data`, `asset` and `css`.
 - Each build mounts the content checkout inside the input.
   - `config/content-path.js` resolves `CONTENT_PATH`.
   - The build fails with an error naming `CONTENT_PATH`.
@@ -246,10 +246,12 @@ Every deployed build of the site is a function of three inputs.
 
 1. Content ref: the git commit of `personal-site-content` the build read.
 2. Renderer ref: the git commit of this repo the build ran from.
-3. Theme version: the pinned version of the shared CSS theme.
+3. Theme: the shared stylesheets the build used.
+   - Their names carry their contents, and each site states them.
+   - [`css.md`](./css.md) describes this.
 
 Until the theme repo exists, the theme version slot is recorded as
-`inline` to indicate the in-repo CSS was used instead of a fetched theme.
+`inline` to indicate the in-repo CSS was used instead of a shared theme.
 
 The gallery index is a further input.
 It has no git ref, and `build-info.json` does not record it.
@@ -284,7 +286,8 @@ ecosystem's orchestrator.
 - It writes the gallery index and sets `GALLERY_INDEX_PATH`.
 - It runs this renderer's build.
 - It deploys to BunnyCDN.
-- It pins the three refs (content, renderer, theme).
+- It pins the content and renderer refs.
+  - The renderer itself states which theme stylesheets it uses.
 
 The renderer neither fetches content nor deploys.
 marcustack's stages for this renderer are not built yet.

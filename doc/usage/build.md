@@ -19,6 +19,7 @@ Templates live in `src/_include/` and `src/_layout/`.
 
 - `src/_layout/base.njk` is the layout every page renders through.
   - The head partial, `src/_include/head.njk`, comes first.
+    - It links every published stylesheet.
   - The body holds three parts, in order.
     - The shared header.
     - The page, in a `<main>`.
@@ -56,7 +57,8 @@ Minimal plugin set.
 ### Input and output
 
 - Input: `src/` in this repo.
-  - Templates, includes, data files and assets live in it.
+  - Templates, includes, data files, assets and stylesheets live in it.
+- Pico CSS: stored in `vendor/pico/`, outside the input.
 - Content: the checkout at `CONTENT_PATH`, which is required.
   - Each build links it in at `src/content`.
   - The link is gitignored, and a build leaves it in place.
@@ -67,11 +69,14 @@ Minimal plugin set.
 - See [`../design/architecture.md`](../design/architecture.md).
 - Output: `_site/`.
   - Static HTML, CSS, assets ready to deploy.
+  - `_site/css/` holds the published stylesheets and nothing else.
+    - [`../design/css.md`](../design/css.md) says how they are named.
   - Includes the `build-info.json` file (below).
 
 ### Requirements
 
 Development needs these tools.
+Building the site needs Node and uv.
 
 - Node.
   - The required version is declared in `package.json` `engines`.
@@ -81,10 +86,18 @@ Development needs these tools.
   - The pre-commit hook and the tests run it too.
 - `python3`, for the commit-msg hook and `script/check-message`.
   - Their tests need it too.
-- `uv`, for the Jinja2 side of the shared-partial test.
-  - The test runs Jinja2 through `uv run`, pinned to 3.1.6.
-  - uv fetches Jinja2 on its first run and caches it.
-  - Without uv the test fails with an error naming uv.
+- `uv`, for the build and the tests.
+  - The build names each stylesheet with `b3c32sum`, run through
+    `uv tool run` and pinned to b3c32 0.0.4.
+    - The first build on a machine downloads b3c32, so it needs network
+      access.
+    - uv caches it for later builds.
+    - Without uv the build fails with an error naming uv.
+  - The shared-partial test runs Jinja2 through `uv run`, pinned to
+    3.1.6.
+    - uv fetches Jinja2 on its first run and caches it.
+    - Without uv that test fails with an error naming uv.
+- `tar`, for `just vendor-pico` only.
 
 ## Justfile recipes
 
@@ -117,6 +130,10 @@ typecheck:
 test:
     node --test 'test/**/*.test.js'
 
+# Store a release of Pico CSS in vendor/pico. Needs network access.
+vendor-pico version:
+    node script/vendor-pico.js '{{version}}'
+
 # Remove build output and the Eleventy cache.
 clean:
     rm -rf _site/ .cache/
@@ -129,6 +146,21 @@ check:
 ```
 
 `just` (no argument) runs the default recipe, which is `build`.
+
+### Storing a release of Pico
+
+`just vendor-pico VERSION` stores a release of Pico CSS, as in
+`just vendor-pico 2.1.1`.
+
+- It downloads `@picocss/pico` from registry.npmjs.org.
+- It checks the download against the registry's integrity value.
+- It stores `pico.min.css` and `LICENSE.md` in `vendor/pico/`, unmodified.
+- It records the version and the stylesheet's code in `pico.json`.
+- A failed step leaves the stored files as they were.
+
+The build and the tests never run it and never download Pico.
+`test/page/stylesheet.test.js` pins Pico's published name, so a new
+version changes that test too.
 
 ## Build-info metadata
 
@@ -152,7 +184,7 @@ Field semantics:
 - `theme_version`
   - Pinned shared theme version, or `inline` if using in-repo CSS.
   - See [`../design/css.md`](../design/css.md).
-    - It covers theme consumption details.
+    - It covers the plan for a shared theme.
 - `built_at`
   - ISO 8601 UTC timestamp at minute precision.
 
@@ -181,6 +213,8 @@ Restart the server after editing it.
 
 For renderer edits (templates, CSS, config), 11ty's normal watcher
 handles it.
+Adding or editing a stylesheet rebuilds the pages with its new name.
+Deleting one alone does not rebuild; the next change does.
 
 ### Viewing the dev server from another device
 

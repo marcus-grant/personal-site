@@ -1,16 +1,15 @@
 # CSS posture
 
-CSS for the personal-site renderer lives in-repo for `v0.1`.
+CSS for the personal-site renderer lives in this repository.
 This is not throwaway provisional CSS.
-The in-repo CSS is the first draft of what the eventual shared theme
-repo will extract.
+It is the first draft of what the shared theme, retro-theme, will
+extract.
 
 ## The posture
 
-The shared CSS theme is a planned ecosystem project.
+retro-theme is a planned ecosystem project.
 It does not exist yet.
-When it does, it will extract shared patterns from this renderer and
-from the Galleria project to unify look and feel across the ecosystem.
+"Shared theme" below says how it comes to be.
 
 Until then, this renderer ships with its own CSS.
 That CSS is designed as proto-theme: class names, custom properties,
@@ -28,6 +27,14 @@ Minimal opinion, easy to extend.
 Choosing it now aligns with the eventual theme's foundation, so
 extraction is not also a foundation rewrite.
 
+- The version is 2.1.1.
+  - Changing it is the maintainer's decision.
+- It is stored in `vendor/pico/` and never loaded from a CDN.
+  - The stylesheet and licence are as released.
+  - `pico.json` records the version and the stylesheet's b3c32 code.
+  - `just vendor-pico VERSION` stores a release.
+    - See [`../usage/`](../usage/).
+
 ### BEM for custom classes
 
 All custom classes follow Block__Element--Modifier conventions.
@@ -44,13 +51,108 @@ Renderer commits to it from day one so extraction is rename-free.
 Color, spacing, and typography tokens are CSS custom properties on
 `:root`.
 
-- Never hardcode color values in template-adjacent CSS.
 - Override PicoCSS variables where they exist.
 - Define renderer-specific tokens where Pico does not cover the need.
 
 The token names anticipate the eventual theme's namespace.
-When the theme ships, tokens move to the theme bundle and renderer
-references stay valid.
+When the theme ships, tokens move to the theme and renderer references
+stay valid.
+
+## Colors
+
+### Two layers
+
+Color variables come in two layers, both defined in
+`src/css/10-color.css`.
+
+- `--gruvbox-*` names the palette colors and holds the hex values.
+- `--color-*` names what a color is for, and refers to the first layer.
+  - Examples are the page background, text, secondary text, links and
+    borders.
+
+No other stylesheet of the renderer's own holds a color value or names a
+palette color.
+`test/style/color.test.js` enforces both.
+
+Pico's color variables for text, links, borders, surfaces, selected text
+and marked text are set from the second layer.
+Those for forms, buttons and other widgets, and its icons, keep Pico's
+values.
+No page uses those elements yet.
+
+### Palette
+
+Gruvbox is the palette in both light and dark modes.
+It follows brennan.day's earlier Gruvbox styling.
+See [`brennan-day.md`](./brennan-day.md).
+
+- Light mode does not use stock Gruvbox's cream background.
+  - It reads too yellow.
+  - A paper-like tone replaces it.
+- Dark mode uses the stock Gruvbox dark colors.
+- Light values come first, with a `prefers-color-scheme` override for
+  dark mode.
+  - The mode follows the visitor's system setting.
+  - There is no switch on the page and no script.
+- Accents swap roles between modes rather than inverting.
+  - Light mode takes Gruvbox's darker accent shades, for contrast.
+  - Dark mode takes its brighter ones.
+- A System 7 look is a medium-term goal, not the starting palette.
+
+### Contrast
+
+Text and links have a contrast ratio of at least 4.5 to 1 against every
+background they appear on, in both modes.
+No test checks this, so measure it when a color changes.
+
+- Every surface takes the page background.
+- Selected text and `mark` have backgrounds visibly different from the
+  page's.
+  - Selected text takes one color, links included.
+  - A link in marked text takes the mark's text color.
+
+## Stylesheets
+
+The renderer's own stylesheets are in `src/css/`, numbered in cascade
+order.
+There is no bundler.
+
+- `10-color.css`: the two color layers and Pico's color variables.
+- `20-base.css`: page width, spacing and typography.
+- `30-chrome.css`: the shared header and footer partials, nothing else.
+  - It moves to the shared theme with them.
+  - It reads only `--color-*`, Pico's variables and its own.
+    - `test/style/chrome.test.js` enforces this.
+- `40-gallery.css`: the gallery list.
+
+Every page links Pico first, then these in the order of their numbers.
+A stylesheet there without a number fails the build.
+
+### Published names
+
+Each stylesheet is published as `STEM-CODE.css`, so a changed file
+always gets a new name.
+
+- STEM is the file name without `.css`, or without `.min.css`.
+- CODE is the first 8 characters of the file's b3c32 code.
+- Pico is published as `pico-XCAQRRCZ.css`.
+  - Galleria publishes the same file under that name.
+  - Both sites must give identical files identical names.
+
+The build computes each code with this command, which takes one path:
+
+    uv tool run --from b3c32==0.0.4 b3c32sum --no-progress PATH
+
+`config/b3c32.js` is the only place it runs.
+A Rust version of b3c32 will replace the command there.
+The code is never computed another way, and no other hash is used.
+
+### Output
+
+Every build writes the stylesheets to the output's `css/` directory.
+The directory holds nothing else, and older files are deleted.
+marcustack's deploy uploads whatever the output holds.
+A leftover file would be published and never removed.
 
 ## Micro-formats interaction
 
@@ -78,7 +180,7 @@ These are stable inputs to the eventual theme contract.
 If the theme ever ships and gets adopted, the layering is:
 
 1. PicoCSS base.
-2. Shared theme bundle.
+2. Shared theme.
 3. Renderer-local layer (site-specific only).
 
 Renderer-local CSS never overrides theme tokens or theme component
@@ -90,38 +192,21 @@ to the theme.
 Until the shared theme ships, layers 2 and 3 collapse into the in-repo
 CSS, but the cascade discipline applies all the same.
 
-## Fetch mechanism (designed, not active)
+## Shared theme
 
-Configuration for theme consumption is designed but does not run in
-v0.1.
+retro-theme is the shared theme repository.
 
-Shape:
-
-```yaml
-theme:
-  source: inline       # or 'cdn' once the theme repo ships
-  name: <theme-name>   # set once the theme repo has a name
-  version: 0.0.0       # set to the pinned semver tag
-  local_path: null     # optional sibling checkout for dev
-```
-
-Two modes:
-
-- `inline`: use the in-repo CSS bundle (v0.1 default).
-- `cdn`: fetch from `https://cdn.marcusgrant.se/<name>/v<version>/main.css`
-  at build time and write into output.
-
-Local override: when `local_path` is set and the target exists, use it
-instead of fetching from CDN.
-Allows CSS work that spans both repos during a coordination session.
-
-The build step that materializes the theme (whether inline copy or CDN
-fetch) is described in [`../usage/`](../usage/).
+- It is created by comparing Galleria's CSS with this site's and deciding
+  which rules both use.
+- It gets its own repository and its own address.
+- It serves stylesheets named by their contents.
+  - Each site states exactly which names it uses.
+- Until then, this site's CSS lives in this repository.
 
 ## Coordination contract
 
-When the theme repo bootstraps and reaches a state where extraction is
-worth doing, the two repos coordinate on these points:
+When retro-theme is created, the two sites coordinate with it on these
+points:
 
 - Component inventory.
   - What styled things the site needs: page chrome, post layouts,
