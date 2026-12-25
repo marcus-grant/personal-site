@@ -498,6 +498,9 @@ Two licenses across the personal-site ecosystem.
   - No monetizing.
   - It is encoded in a standard license.
 
+The stored Pico CSS in `vendor/pico/` keeps its own MIT licence, in the
+file beside it.
+
 See `LICENSE` at the repo root for the canonical text.
 
 ## Style and formatting
@@ -510,6 +513,8 @@ That covers code, comments, docs, and commit messages.
   - No smart quotes or smart punctuation.
   - Where a sentence wants an em dash:
     - End the sentence and start another.
+  - The stored Pico files in `vendor/pico/` are the exception.
+    - They stay as released.
 - Line length depends on context.
   - Commit body lines at most 72 characters.
   - Prose and documentation lines at most 79 characters.

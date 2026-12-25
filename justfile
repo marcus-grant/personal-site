@@ -27,6 +27,10 @@ typecheck:
 test:
     node --test 'test/**/*.test.js'
 
+# Store a release of Pico CSS in vendor/pico. Needs network access.
+vendor-pico version:
+    node script/vendor-pico.js '{{version}}'
+
 # Remove build output and the Eleventy cache.
 clean:
     rm -rf _site/ .cache/

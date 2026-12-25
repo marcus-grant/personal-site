@@ -1,0 +1,22 @@
+/*
+ * Base styles: page width, spacing and typography.
+ * Author: Marcus Grant
+ * Created: 2026-12-25
+ * License: AGPL-3.0-or-later
+ */
+
+:root {
+  --pico-line-height: 1.6;
+}
+
+body > main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--chrome-width);
+  margin-inline: auto;
+  padding: calc(var(--pico-spacing) * 2) var(--pico-spacing);
+}
+
+h1 {
+  --pico-font-size: 1.75rem;
+}

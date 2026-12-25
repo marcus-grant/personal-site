@@ -91,7 +91,7 @@ Use `grep -I --include='*.js'` for JavaScript.
 Add `--include='*.njk'` when the change is in templates.
 Widen the include further for stylesheets or scripts.
 Exclude generated and vendored trees so they do not muddy the results.
-Those are `node_modules/` and `_site/`.
+Those are `node_modules/`, `_site/` and `vendor/`.
 
 These greps confirm the tests assert the right thing for the cases they
 name.

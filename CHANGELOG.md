@@ -38,6 +38,10 @@ This project adheres to [Semantic Versioning][semver].
 - A gallery page at `/gallery/`, listing the galleries in the gallery index.
 - `doc/design/gallery-index.md`, the contract for that index.
 - Site links in the navbar, starting with Galleries.
+- Pico CSS 2.1.1, stored in `vendor/pico/`, and `just vendor-pico`.
+- Gruvbox colors in light and dark mode, following the system setting.
+- Styles for the page, the header, the footer and the gallery list.
+- Stylesheets published under names that carry a code of their contents.
 
 ### Changed
 
@@ -68,6 +72,8 @@ This project adheres to [Semantic Versioning][semver].
 - Builds require `GALLERY_INDEX_PATH`, naming a valid gallery index.
 - Shared partials may take integer fields.
 - The run in `doc/QA.md` starts with `npm ci`.
+- uv is now required to build the site, not only to test it.
+  - The first build on a machine needs network access.
 
 ### Removed
 

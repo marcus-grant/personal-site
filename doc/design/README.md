@@ -25,7 +25,7 @@ Each topic has its own file in this directory for the full detail.
 - [`css.md`](./css.md)
   - PicoCSS as base, BEM class naming.
   - In-repo CSS treated as proto-theme for eventual extraction.
-  - Fetch mechanism designed but not active in v0.1.
+  - Colors, published stylesheet names, and the plan for a shared theme.
 - [`brennan-day.md`](./brennan-day.md)
   - What this site takes from the brennan.day reference site.
   - CSS findings, licensing and credit, and how to study it further.
@@ -49,7 +49,7 @@ Status values used below: exists, planned, deferred.
 - `personal-site-content` (exists)
   - Sibling repo holding markdown content this renderer consumes.
   - Frontmatter schema is enforced from there in the long term.
-- shared CSS theme repo (deferred, name TBD)
+- `retro-theme`, the shared CSS theme repo (deferred)
   - Will eventually extract shared CSS from this renderer and the
     gallery project to unify look and feel across the ecosystem.
 - [marcustack](https://github.com/marcus-grant/marcustack) (exists)

@@ -36,8 +36,8 @@ It points to a local fork for everything else.
   - The head link tag is taken.
   - Fetching mentions at build time comes later.
 - Small build habits.
-  - An asset-hash filter for cache busting.
-  - It is roughly 15 lines with no dependencies.
+  - Cache busting by content, for stylesheets.
+  - [`css.md`](./css.md) describes this site's published names.
 
 ## Deferred
 
@@ -91,12 +91,11 @@ Hence this site's semantic token layer.
 - Components cannot bypass the token layer.
 - No raw hex appears outside it.
 
-### Open: the palette
+### The palette
 
-This site plans to pair a System 7 light theme with a Gruvbox dark
-theme.
-Whether Gruvbox is the palette at all is open.
-It may be only a dark-mode reference.
+Gruvbox is this site's palette in both light and dark modes.
+A System 7 look is a medium-term goal, not the starting palette.
+[`css.md`](./css.md) says how the colors are used.
 
 ## Licensing and credit
 
