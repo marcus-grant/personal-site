@@ -109,23 +109,26 @@ Features deferred past the MVP are listed in
 - Projects may later get a page of its own.
   - Its address is not decided.
   - It carries none of the permanence that post addresses do.
+- The second h-card, from `design/indieweb.md`, is not there yet.
+  - It waits for the maintainer to write this page.
 
-### ft/indieweb-head
+### ft/identity-data
 
-- The webmention link tag for webmention.io.
-- Homepage h-card and rel-me links from an identity data file.
-  - This follows `design/indieweb.md`.
-- No Bluesky DID file in the build.
-  - The handle is the apex, verified by a DNS TXT record.
-  - marcustack manages that record.
-- Bring the lists in `design/indieweb.md` in line with the list rule.
-  - Several still use wrapped continuation lines.
-- Acceptance waits on marcusgrant.se serving this site.
-  - webmention.io registration
-  - The rel-me round trip with each silo
-- Serving the domain belongs to marcustack, not this repo.
-- The `/about/` page exists.
-  - `design/indieweb.md` puts a second h-card on it.
+- Filling in `src/_data/identity.json` waits for a deploy.
+  - marcustack has to have deployed this site.
+- The maintainer then supplies:
+  - The name, photo, pronoun and note.
+  - The profiles.
+- The photo file goes in `src/asset/`.
+- The h-card has no styles of its own yet.
+  - Visual review applies once it shows real details.
+- These wait until marcusgrant.se serves this site:
+  - Registering the site with webmention.io.
+  - Checking that each profile links back to this site.
+  - Checking that this site links to each profile.
+- Serving the domain belongs to marcustack, not to this repository.
+- The build has no Bluesky DID file.
+  - The handle is verified by a DNS record that marcustack manages.
 
 ### ft/feed
 
