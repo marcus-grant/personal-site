@@ -29,6 +29,8 @@ Features deferred past the MVP are listed in
 
 ### doc/post-contract
 
+- It waits until marcustack's stage that builds and assembles this site
+  is closer to ready.
 - Rewrite `design/content-contract.md` for the post model.
   - It must land before any content is rendered.
 - Every entry is a post, of one type for now.
@@ -64,6 +66,8 @@ Features deferred past the MVP are listed in
 
 ### ft/article-render
 
+- It waits until marcustack's stage that builds and assembles this site
+  is closer to ready.
 - Render posts at `/post/YYYY/MM/DD/slug/`.
   - This follows `design/content-contract.md`.
   - It needs doc/post-contract merged first.
@@ -83,36 +87,14 @@ Features deferred past the MVP are listed in
 
 ### ft/post-listing
 
+- It waits until marcustack's stage that builds and assembles this site
+  is closer to ready.
 - A listing page at `/post/` for every post.
 - At the article and note split it grows into per-type listings.
   - `/article/` and `/note/`, each listing only its type.
 - Each type's listing is the parent crumb in its posts' trails.
 - How post type and listing membership reach each page is open.
   - Decide it when ft/article-render is planned, since it builds trails.
-- Visual review applies.
-
-### ft/css-foundation
-
-- Gruvbox is the palette in both light and dark modes.
-  - It follows brennan.day's earlier Gruvbox styling.
-  - See `design/brennan-day.md`.
-- Light mode does not use stock Gruvbox's cream background.
-  - It reads too yellow.
-  - Use a less yellow, paper-like tone that suits the other colors.
-  - Propose candidates for the maintainer's visual review.
-- Light-mode accents are adjusted for contrast.
-  - Stock Gruvbox light fails contrast.
-- A System 7 look is a medium-term goal, not the starting palette.
-- A semantic token layer, with no raw hex outside it.
-- About four numbered stylesheets in cascade order, no bundler.
-- An asset-hash filter for cache busting, test-driven.
-- Light-first with a dark override.
-  - Accents swap roles.
-- Bring `design/css.md` in line with these rules.
-- Update the palette note in `design/brennan-day.md`.
-  - It still calls the palette open.
-- Style the navbar and footer through the class names they carry.
-  - Those names match galleria's, so the CSS can converge later.
 - Visual review applies.
 
 ### ft/build-footer
@@ -191,6 +173,12 @@ Features deferred past the MVP are listed in
 - ESLint's `all` config is not an option.
   - It turns on rules that conflict with each other.
   - It changes with every ESLint release.
+
+### chr/b3c32-rust
+
+- When b3c32 has a Rust release, replace the uv command with it.
+  - Only `fileCode` in `config/b3c32.js` should change.
+  - `design/css.md`, "Published names", records the command.
 
 ### doc/micropub-plan
 
