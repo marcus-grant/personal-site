@@ -19,7 +19,8 @@ It points to a local fork for everything else.
   - One markdown file per page, in `src/page/`.
   - A directory data file sets the layout.
   - It also sets a `/<slug>/` permalink.
-  - `/about/` and `/colophon/` exist.
+  - `/about/`, `/colophon/` and `/post/` exist.
+    - `/post/` is a placeholder.
 - Build commit in the footer.
   - The footer's source link shows the renderer repo's commit.
   - The date is deferred.

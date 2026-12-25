@@ -202,8 +202,8 @@ Where that stage lands in marcustack's sequence is undecided.
 - Each partial reads one input object, named after its block.
   - `navbar` holds the title, the home URL, and two lists of links.
     - They are the site links and the breadcrumb trail.
-  - `footer` holds the copyright holder, licenses, source link and a list
-    of page links.
+  - `footer` holds the copyright holder, licenses and source link.
+    - It also holds a list of page links.
   - `gallery` holds the list of galleries.
   - None reads site data directly.
     - The base layout builds the `navbar` and `footer` objects.

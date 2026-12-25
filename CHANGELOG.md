@@ -44,7 +44,8 @@ This project adheres to [Semantic Versioning][semver].
 - Stylesheets published under names that carry a code of their contents.
 - The footer's source link shows and opens the commit that built the page.
 - About and colophon pages at `/about/` and `/colophon/`, from `src/page/`.
-- An About link in the navbar, and footer links starting with Colophon.
+- A placeholder posts page at `/post/`.
+- Posts and About links in the navbar, and footer links starting with Colophon.
 
 ### Changed
 

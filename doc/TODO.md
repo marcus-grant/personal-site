@@ -89,9 +89,9 @@ Features deferred past the MVP are listed in
 - Each type's listing is the parent crumb in its posts' trails.
 - How post type and listing membership reach each page is open.
   - Decide it when ft/article-render is planned, since it builds trails.
+- The listing replaces the placeholder `src/page/post.md`.
+  - It takes the same address, `/post/`.
 - Undecided:
-  - Where Posts goes in the navbar.
-    - The suggestion is first.
   - Whether the home page lists the newest posts.
 - On a phone 390 pixels wide:
   - Three navbar links fit on one line beside the site's title.

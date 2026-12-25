@@ -20,8 +20,8 @@ Templates live in `src/_include/` and `src/_layout/`.
 - `src/_layout/base.njk` is the layout every page renders through.
   - The head partial, `src/_include/head.njk`, comes first.
     - It links every published stylesheet.
-    - It writes the `<title>`: the page's `title`, then the site's, as in
-      `Galleries - Marcus Grant`.
+    - It writes the `<title>`: the page's `title`, then the site's.
+      - An example is `Galleries - Marcus Grant`.
     - A page without a `title` gets the site's title alone.
   - The body holds three parts, in order.
     - The shared header.
@@ -48,13 +48,14 @@ contract.
 
 The renderer's own prose pages, such as `/about/` and `/colophon/`, are
 markdown files in `src/page/`.
+`/post/` is one too, a placeholder for the listing of posts.
 
 - `src/page/page.11tydata.js` applies to every page in the folder.
   - It sets the layout, `src/_layout/page.njk`.
     - That layout sits inside `base.njk`.
     - It puts the page's `title` above the content, as the `<h1>`.
-  - It sets the address `/NAME/`, where NAME is the file name without
-    `.md`.
+  - It sets the address `/NAME/`.
+    - NAME is the file name without `.md`.
     - The address comes from a function.
     - A template string would be used as it stands.
 - A page sets its `title` in its front matter.
@@ -65,8 +66,8 @@ To add a page:
    - Its front matter holds the header block and the `title`.
    - `../CONTRIBUTE.md`, "File headers", describes the header block.
 2. Link to it in the footer, in `src/_layout/base.njk`.
-   - [`../design/architecture.md`](../design/architecture.md) says what
-     goes in the navbar instead.
+   - What goes in the navbar instead:
+     - [`../design/architecture.md`](../design/architecture.md).
 
 Do not write template syntax, such as `{{` or `{%`, in a page.
 The real build runs markdown through no template engine.
