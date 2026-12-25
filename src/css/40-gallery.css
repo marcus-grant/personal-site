@@ -1,0 +1,36 @@
+/*
+ * The gallery list: the shared gallery partial.
+ * Author: Marcus Grant
+ * Created: 2026-12-25
+ * License: AGPL-3.0-or-later
+ */
+
+.gallery__list {
+  padding: 0;
+}
+
+.gallery__entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--pico-spacing);
+  margin: 0;
+  padding-block: calc(var(--pico-spacing) / 2);
+  border-bottom: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.gallery__link {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gallery__count,
+.gallery__empty {
+  color: var(--color-text-secondary);
+}
+
+.gallery__count {
+  white-space: nowrap;
+}

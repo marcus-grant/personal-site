@@ -1,0 +1,90 @@
+/*
+ * The site header and footer: the shared navbar and footer partials.
+ * Reads only the color roles, Pico's variables and its own, so it can
+ * move to a shared theme with those partials.
+ * Author: Marcus Grant
+ * Created: 2026-12-25
+ * License: AGPL-3.0-or-later
+ */
+
+:root {
+  --chrome-width: 46rem;
+}
+
+.navbar {
+  padding-block: calc(var(--pico-spacing) / 2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.navbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--pico-spacing);
+  box-sizing: border-box;
+  max-width: var(--chrome-width);
+  margin-inline: auto;
+  padding-inline: var(--pico-spacing);
+}
+
+.navbar__title {
+  --pico-color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.navbar__menu ul {
+  flex-wrap: wrap;
+}
+
+.navbar__trail {
+  flex-basis: 100%;
+}
+
+.navbar__trail ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.navbar__crumb {
+  overflow-wrap: anywhere;
+}
+
+.navbar__crumb + .navbar__crumb::before {
+  float: none;
+  content: "/";
+  margin-inline-end: var(--pico-spacing);
+  color: var(--color-text-secondary);
+}
+
+/*
+ * Pico's inline-block would drop a long crumb below its separator.
+ * Its negative side margins would then size a crumb short of its text.
+ */
+.navbar__crumb a {
+  display: inline;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.navbar__crumb a[aria-current="page"] {
+  --pico-color: var(--color-text);
+}
+
+.footer {
+  padding-block: var(--pico-spacing);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.footer p {
+  box-sizing: border-box;
+  max-width: var(--chrome-width);
+  margin: 0 auto;
+  padding-inline: var(--pico-spacing);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}

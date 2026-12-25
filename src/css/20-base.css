@@ -12,7 +12,7 @@
 body > main {
   box-sizing: border-box;
   width: 100%;
-  max-width: 46rem;
+  max-width: var(--chrome-width);
   margin-inline: auto;
   padding: calc(var(--pico-spacing) * 2) var(--pico-spacing);
 }
