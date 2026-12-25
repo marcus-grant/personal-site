@@ -1,5 +1,6 @@
 {#
- # Document head: charset, viewport, title and stylesheets.
+ # Document head: charset, viewport, title, webmention endpoint and
+ # stylesheets.
  # Author: Marcus Grant
  # Created: 2026-12-13
  # License: AGPL-3.0-or-later
@@ -9,6 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if title %}{{ title }} - {% endif %}{{ site.title }}</title>
+<link rel="webmention" href="https://webmention.io/marcusgrant.se/webmention">
 {% for href in stylesheet %}
 <link rel="stylesheet" href="{{ href }}">
 {% endfor %}

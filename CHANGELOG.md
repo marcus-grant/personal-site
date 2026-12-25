@@ -46,6 +46,8 @@ This project adheres to [Semantic Versioning][semver].
 - About and colophon pages at `/about/` and `/colophon/`, from `src/page/`.
 - A placeholder posts page at `/post/`.
 - Posts and About links in the navbar, and footer links starting with Colophon.
+- A webmention tag for webmention.io, on every page with the base layout.
+- A home page h-card and its data file, which is empty for now.
 
 ### Changed
 
