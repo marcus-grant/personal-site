@@ -23,10 +23,14 @@ The homepage renders an `h-card` representing the site owner.
 Fields:
 
 - Name (`p-name`).
-- Photo (`u-photo`).
+- Optional photo (`u-photo`).
 - URL (`u-url`, points at this site).
 - Optional pronouns (`p-pronoun`).
 - Optional short bio (`p-note`).
+
+The h-card appears only when `name` is set in the
+[identity data file](#identity-data-file).
+The name's link goes to `url` in `src/_data/site.json`, with a `/` added.
 
 A second `h-card` instance on `/about/` carries the longer bio and
 contact methods.
@@ -37,12 +41,13 @@ The homepage h-card includes `rel="me"` links to silo profiles
 (Mastodon, Bluesky, GitHub, etc.).
 Each silo profile in turn links back to this site.
 The two-way handshake is what establishes identity equivalence.
+A profile with `rel_me` false is linked without `rel="me"`.
 
 When migrating between silo instances (e.g., switching Mastodon hosts),
 the handshake gets re-done on the new instance.
 The canonical identity on this site does not change.
 
-The `rel-me` link set is rendered from `_data/identity.yml`.
+The `rel-me` link set is rendered from `src/_data/identity.json`.
 See [Identity anchor](#identity-anchor) below.
 
 ## micro-formats on posts
@@ -68,6 +73,8 @@ The site declares a web-mention endpoint in the HTML head:
 <link rel="webmention" href="https://webmention.io/marcusgrant.se/webmention">
 ```
 
+The tag is on every page that uses the base layout.
+
 webmention.io receives mentions on behalf of the site.
 In v0.1, mentions are received but not displayed on post pages.
 Display is the first post-v0.1 feature on the ladder (see below).
@@ -84,13 +91,16 @@ The distinction matters.
 
 - Anchor.
   - The site is the verification target that silos point back to.
-  - Silos own the active identity (`@user@mastodon.host`,
-    `user.bsky.social`, etc.).
+  - Silos own the active identity.
+    - Examples are `@user@mastodon.host` and `user.bsky.social`.
   - Migrating between silo instances does not touch the anchor.
 - Host.
   - The site itself is the fediverse identity (`@user@yourdomain`).
-  - Requires a webfinger endpoint, an actor JSON, signing keys, and
-    real inbox/outbox handling.
+  - Requires:
+    - A webfinger endpoint.
+    - An actor JSON.
+    - Signing keys.
+    - Real inbox/outbox handling.
   - Out of scope for v0.1.
 
 The anchor surface area:
@@ -111,26 +121,36 @@ Only the URL in the rel-me link changes when migrating.
 
 ### Identity data file
 
-A single `_data/identity.yml` file is the source of truth for silo
+A single `src/_data/identity.json` file is the source of truth for silo
 identities.
 
 Shape:
 
-```yaml
-silos:
-  - name: Mastodon
-    handle: "@marcus@your-mastodon-host"
-    url: https://your-mastodon-host/@marcus
-    rel_me: true
-  - name: Bluesky
-    handle: marcusgrant.se
-    url: https://bsky.app/profile/marcusgrant.se
-    rel_me: true
-  - name: GitHub
-    handle: marcusgrant
-    url: https://github.com/marcusgrant
-    rel_me: true
+```json
+{
+  "name": "Ada Example",
+  "photo": "/asset/photo.jpg",
+  "pronoun": "they/them",
+  "note": "Writes about engines.",
+  "silo": [
+    {
+      "name": "Social",
+      "handle": "@ada@social.example",
+      "url": "https://social.example/@ada",
+      "rel_me": true
+    },
+    {
+      "name": "Forge",
+      "handle": "ada",
+      "url": "https://forge.example/ada",
+      "rel_me": false
+    }
+  ]
+}
 ```
+
+`photo` is an address, written into the image's `src` unchanged.
+`photo`, `pronoun` and `note` are each left out while empty.
 
 The h-card rel-me links and any future per-silo markup all render from
 this single source.
@@ -146,8 +166,8 @@ The Definition of Done for identity anchoring includes:
 
 Concrete tests:
 
-- Mastodon shows the green verified check-mark on the site link in the
-  profile.
+- Mastodon shows the green verified check-mark.
+  - It is on the site link in the profile.
 - Bluesky displays the domain handle correctly.
 
 ## POSSE
@@ -166,8 +186,8 @@ of POSSE tooling can be added without retouching templates.
 - `h-entry` markup on every post (full set above).
 - `u-syndication` rendered from the `syndication` frontmatter array.
 - web-mention endpoint via webmention.io.
-- Manual posting to silos, manual recording of resulting URLs back into
-  frontmatter.
+- Manual posting to silos.
+  - Manual recording of resulting URLs back into frontmatter.
 - Per-type and combined feeds at canonical URLs.
 
 The manual workflow is treated as a real disciplined workflow.
@@ -180,37 +200,39 @@ Each rung adds capability and reduces friction without invalidating
 prior work.
 
 1. Bridgy inbound for fediverse.
-   - Configure Bridgy to bridge silo replies, boosts, and likes back to
-     this site as web-mentions.
+   - Configure Bridgy to bridge silo replies, boosts, and likes.
+     - They come back to this site as web-mentions.
    - Zero code, minutes of config.
-   - Pain removed: you can finally see what your syndicated posts are
-     doing.
+   - Pain removed:
+     - You can finally see what your syndicated posts are doing.
 2. Display web-mentions on post pages.
    - Build-time fetch from web-mention.io API per post.
    - Render received mentions into the page.
-   - Pain removed: the canonical post becomes the aggregation point for
-     distributed conversation.
+   - Pain removed: the canonical post becomes the aggregation point.
+     - It aggregates distributed conversation.
    - This is the rung where the loop closes.
 3. Send web-mentions on publish.
    - When publishing a post that links elsewhere, notify those sites.
    - Telegraph service or a build-time script.
-   - Pain removed: full participation in the IndieWeb response graph,
-     not just reception.
+   - Pain removed: full participation in the IndieWeb response graph.
+     - Not just reception.
 4. Bridgy outbound (automated syndication).
-   - Configure Bridgy to push from site to silos based on
-     `mp-syndicate-to` markup.
+   - Configure Bridgy to push from site to silos.
+     - What it pushes is based on `mp-syndicate-to` markup.
    - Pain removed: the manual posting step disappears.
-   - Cost: opinion-forming about which posts syndicate, some loss of
-     per-silo formatting control.
+   - Cost:
+     - Opinion-forming about which posts syndicate.
+     - Some loss of per-silo formatting control.
 5. Custom syndication scripts in the renderer.
-   - For platforms Bridgy does not cover, or where per-platform
-     formatting matters.
+   - For platforms:
+     - That Bridgy does not cover.
+     - Or where per-platform formatting matters.
    - Build-time or post-deploy.
    - Pain removed: long-tail platform coverage.
    - Cost: per-platform code, credentials, rate-limit handling.
 6. Standalone syndication service.
-   - When queueing, retries, and rate-limiting outgrow what is
-     reasonable in the renderer's build pipeline.
+   - When queueing, retries, and rate-limiting outgrow the renderer.
+     - That is, what is reasonable in its build pipeline.
    - Deferred until concrete need.
    - Standard premature-extraction warning applies.
 

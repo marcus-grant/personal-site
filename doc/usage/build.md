@@ -34,6 +34,8 @@ Templates live in `src/_include/` and `src/_layout/`.
 - Site data lives in `src/_data/site.json`.
   - Title, canonical URL, language and author.
   - The licenses and the source repository link the footer shows.
+- The home page's h-card reads `src/_data/identity.json`.
+  - [`../design/indieweb.md`](../design/indieweb.md) describes its shape.
 - The home page is `src/index.njk`, an ordinary template.
 - The gallery page is `src/gallery.njk`, written to `/gallery/`.
 - The other pages are markdown files in `src/page/`.
